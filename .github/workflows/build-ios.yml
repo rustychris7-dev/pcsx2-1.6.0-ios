@@ -117,7 +117,7 @@ jobs:
           # matching -ivfsoverlay in CMakeLists.ios.txt.
           overlay = tmp / "ios_headers.vfs.yaml"
           overlay.write_text(json.dumps({
-              "version": 1,
+              "version": 0,
               "case-sensitive": False,
               "overlay-files": [
                   {"name": str(root / "common/include/x86emitter/x86_intrin.h"),
@@ -132,7 +132,7 @@ jobs:
           # -mcpu=apple-a12 is validated by the macos job in this workflow.
           cmd = [
               "clang++", "-target", "aarch64-linux-gnu", "-mcpu=cortex-a76",
-              "-std=c++14", "-fsyntax-only", "-fmax-errors=5",
+              "-std=c++14", "-fsyntax-only", "-ferror-limit=5",
               "-fPIC", "-fno-strict-aliasing", "-fno-builtin-strcmp", "-fno-builtin-memcmp",
               "-Wno-parentheses", "-Wno-unused-parameter", "-Wno-missing-braces", "-Wno-unused-value",
               "-include", "simde/x86/sse4.2.h",

@@ -148,7 +148,7 @@ endif()
 set(PCSX2_IOS_VFS_OVERLAY "${CMAKE_BINARY_DIR}/pcsx2_ios/ios_headers.vfs.yaml")
 file(WRITE "${PCSX2_IOS_VFS_OVERLAY}"
 "{
-  \"version\": 1,
+  \"version\": 0,
   \"case-sensitive\": false,
   \"overlay-files\": [
     {\"name\": \"${CMAKE_CURRENT_SOURCE_DIR}/common/include/x86emitter/x86_intrin.h\",
