@@ -1,0 +1,553 @@
+# -------------------------------------------------------------------------------
+# CMakeLists.ios.txt - Headless arm64 iOS build of the pcsx2_core static library
+# Target: iPhone XR / Apple A12 / iOS 18.0+ (per AGENTS.md)
+#
+# This is a standalone top-level CMakeLists file. To use it, either copy/rename
+# it to CMakeLists.txt in this directory, or point CMake at an out-of-tree copy:
+#
+#   cp CMakeLists.ios.txt CMakeLists.txt
+#   cmake -S . -B build/ios-arm64 -G Xcode \
+#       -DCMAKE_SYSTEM_NAME=iOS \
+#       -DCMAKE_OSX_ARCHITECTURES=arm64 \
+#       -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0
+#   cmake --build build/ios-arm64 --config Release --target pcsx2_core
+#
+# AGENTS.md rules enforced here:
+#   * arm64 / iOS 18.0+ / -mcpu=apple-a12; total RAM + code caches < 1.2 GB,
+#     EE/VU code caches capped at 32 MiB.
+#   * vendored 3rdparty/simde (copied from ../simde, excluding .git) on the
+#     include path with SIMDE_ENABLE_NATIVE_ALIASES; no raw x86 inline asm or
+#     SSE/AVX emitter sources.
+#   * No wxWidgets GUI and no dynamic .dll/.so plugin loaders; GSdx, SPU2-X and
+#     LilyPad sources are compiled directly into one pcsx2_core static library.
+#   * Milestone 1: C++ interpreters only (EE, IOP, VU0, VU1); all x86 dynarecs
+#     and SuperVU are excluded.
+#   * iOS W^X (Write XOR Execute): JIT code-cache writes must be wrapped in
+#     #ifdef __APPLE__ with pthread_jit_write_protect_np(0) before writing and
+#     pthread_jit_write_protect_np(1) after writing (PCSX2_IOS_JIT_WX_PROTECT
+#     is defined for that source-side work; no JIT is built in Milestone 1).
+#
+# NOTE: PCSX2 1.6.0 selects interpreters at runtime via
+# Pcsx2Config::RecompilerOptions (EnableEE/EnableIOP/EnableVU0/EnableVU1 and
+# CHECK_EEREC/CHECK_IOPREC in pcsx2/Config.h). Because the dynarec sources are
+# absent, the headless host must also force those config bits to false so
+# SysCpuProviderPack::ApplyConfig() can only pick intCpu, psxInt, InterpVU0 and
+# InterpVU1. wx-free, SIMDE-backed replacement headers live in
+# pcsx2/ios/include (prepended below); the static plugin bindings and
+# GetCpuProviders() belong in pcsx2/ios/headless and are picked up automatically.
+# -------------------------------------------------------------------------------
+
+cmake_minimum_required(VERSION 3.18)
+project(pcsx2_core LANGUAGES C CXX)
+
+# -------------------------------------------------------------------------------
+# Platform / toolchain validation
+# -------------------------------------------------------------------------------
+if(NOT APPLE OR NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    message(FATAL_ERROR
+        "CMakeLists.ios.txt targets arm64 iOS only. Configure with:\n"
+        "  -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 "
+        "-DCMAKE_OSX_DEPLOYMENT_TARGET=18.0")
+endif()
+
+if(NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
+    message(FATAL_ERROR
+        "pcsx2_core requires a single arm64 slice (CMAKE_OSX_ARCHITECTURES=arm64), got "
+        "'${CMAKE_OSX_ARCHITECTURES}'.")
+endif()
+
+if(NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "18.0" CACHE STRING
+        "Minimum iOS deployment target" FORCE)
+elseif(CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS "18.0")
+    message(FATAL_ERROR
+        "iOS 18.0+ is required (CMAKE_OSX_DEPLOYMENT_TARGET="
+        "${CMAKE_OSX_DEPLOYMENT_TARGET}).")
+endif()
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build type" FORCE)
+endif()
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+# -------------------------------------------------------------------------------
+# Compiler flags: Apple A12, no x86 SSE/AVX codegen flags
+# -------------------------------------------------------------------------------
+set(PCSX2_IOS_CPU "apple-a12" CACHE STRING "Target CPU passed to -mcpu=")
+add_compile_options(
+    -mcpu=${PCSX2_IOS_CPU}
+    -fPIC
+    -fno-strict-aliasing
+    -fno-builtin-strcmp
+    -fno-builtin-memcmp
+    -Wno-parentheses
+    -Wno-unused-parameter
+    -Wno-missing-braces
+    -Wno-unused-value
+)
+
+# Interpreter-only / headless / static-plugin / memory-budget definitions.
+# PCSX2_IOS_MEMORY_BUDGET_BYTES = 1100 MiB (strictly under the 1.2 GB ceiling).
+# PCSX2_IOS_CODE_CACHE_CAP_BYTES = 32 MiB per EE/VU recompiler cache (32-64 MB).
+add_compile_definitions(
+    SIMDE_ENABLE_NATIVE_ALIASES=1
+    PCSX2_IOS=1
+    PCSX2_HEADLESS=1
+    PCSX2_INTERPRETER_ONLY=1
+    DISABLE_DYNAREC=1
+    DISABLE_SVU=1
+    DISABLE_RECORDING=1
+    DISABLE_ADVANCE_SIMD=1
+    DISABLE_DYNAMIC_PLUGINS=1
+    PCSX2_STATIC_PLUGINS=1
+    BUILTIN_GS_PLUGIN=1
+    BUILTIN_PAD_PLUGIN=1
+    BUILTIN_SPU2_PLUGIN=1
+    PCSX2_IOS_JIT_WX_PROTECT=1
+    PCSX2_IOS_MEMORY_BUDGET_BYTES=1153433600
+    PCSX2_IOS_CODE_CACHE_CAP_BYTES=33554432
+)
+
+# -------------------------------------------------------------------------------
+# SIMDE (vendored 3rdparty/simde) and port shim include directories
+# -------------------------------------------------------------------------------
+set(SIMDE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/simde" CACHE PATH
+    "Path to the vendored SIMD-everywhere headers")
+if(NOT EXISTS "${SIMDE_ROOT}/simde/x86/sse.h")
+    message(FATAL_ERROR
+        "SIMDE headers not found at '${SIMDE_ROOT}'. Expected 3rdparty/simde "
+        "(copied from ../simde without .git); set -DSIMDE_ROOT=... to override.")
+endif()
+
+# Force-including the SIMDE x86 umbrella header exposes __m128/_mm_* aliases
+# via NEON on arm64, provided SIMDE_ENABLE_NATIVE_ALIASES is set above.
+set(PCSX2_IOS_SIMD_UMBRELLA "simde/x86/sse4.2.h" CACHE STRING
+    "SIMDE header force-included into every translation unit")
+add_compile_options(-include "${PCSX2_IOS_SIMD_UMBRELLA}")
+
+# Shim headers (wx/*, x86emitter/tools.h, xmmintrin.h, ...) are prepended so
+# they win over desktop wxWidgets / x86 SDK headers.
+set(PCSX2_IOS_SHIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/ios/include"
+    CACHE PATH "Directory containing headless/simde replacement headers")
+if(NOT EXISTS "${PCSX2_IOS_SHIM_DIR}/wx/string.h")
+    message(FATAL_ERROR
+        "Headless shim headers not found at '${PCSX2_IOS_SHIM_DIR}'.")
+endif()
+
+# Quoted includes resolve relative to the including file's directory first, so
+# common/include/Pcsx2Defs.h would otherwise pick the desktop
+# common/include/x86emitter/x86_intrin.h. A clang VFS overlay remaps those
+# x86-only headers to the wx-free/SIMDE shims without modifying the source tree.
+set(PCSX2_IOS_VFS_OVERLAY "${CMAKE_BINARY_DIR}/pcsx2_ios/ios_headers.vfs.yaml")
+file(WRITE "${PCSX2_IOS_VFS_OVERLAY}"
+"{
+  \"version\": 1,
+  \"case-sensitive\": false,
+  \"overlay-files\": [
+    {\"name\": \"${CMAKE_CURRENT_SOURCE_DIR}/common/include/x86emitter/x86_intrin.h\",
+     \"external-contents\": \"${PCSX2_IOS_SHIM_DIR}/x86emitter/x86_intrin.h\"},
+    {\"name\": \"${CMAKE_CURRENT_SOURCE_DIR}/common/include/x86emitter/tools.h\",
+     \"external-contents\": \"${PCSX2_IOS_SHIM_DIR}/x86emitter/tools.h\"}
+  ]
+}\n")
+
+# Generated svnrev.h normally written by cmake/Pcsx2Utils.cmake.
+set(PCSX2_IOS_GENERATED_DIR "${CMAKE_BINARY_DIR}/pcsx2_ios/generated")
+file(MAKE_DIRECTORY "${PCSX2_IOS_GENERATED_DIR}/common/include")
+file(WRITE "${PCSX2_IOS_GENERATED_DIR}/common/include/svnrev.h"
+    "#define SVN_REV 0ll\n#define SVN_MODS 0\n#define GIT_REV \"\"\n")
+
+# -------------------------------------------------------------------------------
+# Source collection helper (fails fast on typos / missing files)
+# -------------------------------------------------------------------------------
+function(pcsx2_ios_add_sources root)
+    set(_sources ${PCSX2_CORE_SOURCES})
+    foreach(_src IN LISTS ARGN)
+        set(_abs "${CMAKE_CURRENT_SOURCE_DIR}/${root}/${_src}")
+        if(NOT EXISTS "${_abs}")
+            message(FATAL_ERROR "Missing pcsx2_core source file: ${_abs}")
+        endif()
+        list(APPEND _sources "${root}/${_src}")
+    endforeach()
+    set(PCSX2_CORE_SOURCES "${_sources}" PARENT_SCOPE)
+endfunction()
+
+# -------------------------------------------------------------------------------
+# common/src/Utilities - portable threading / memory / path subset
+# Excluded: all wx* GUI/widget helpers, x86 memcpy, Linux/Windows platform files.
+# -------------------------------------------------------------------------------
+pcsx2_ios_add_sources(common/src/Utilities
+    AlignedMalloc.cpp
+    EventSource.cpp
+    Exceptions.cpp
+    FastFormatString.cpp
+    IniInterface.cpp
+    Mutex.cpp
+    PathUtils.cpp
+    Perf.cpp
+    PrecompiledHeader.cpp
+    RwMutex.cpp
+    Semaphore.cpp
+    StringHelpers.cpp
+    ThreadTools.cpp
+    VirtualMemory.cpp
+    Darwin/DarwinMisc.cpp
+    Darwin/DarwinSemaphore.cpp
+    Darwin/DarwinThreads.cpp
+    Linux/LnxHostSys.cpp
+)
+
+# common/src/x86emitter is entirely x86 opcode emission / inline assembly and
+# is excluded on arm64. An arm64-compatible x86caps/tools.h shim belongs in
+# pcsx2/ios/include.
+
+# -------------------------------------------------------------------------------
+# pcsx2 core - C++ interpreters (EE, IOP, VU0, VU1) + PS2 hardware
+# Excluded: PluginManager.cpp (dynamic loader), gui/, windows/, Recording/,
+#           RDebug/, DebugTools/, System/SysCoreThread.cpp, x86/.
+# -------------------------------------------------------------------------------
+pcsx2_ios_add_sources(pcsx2
+    Cache.cpp
+    COP0.cpp
+    COP2.cpp
+    Counters.cpp
+    GameDatabase.cpp
+    Dump.cpp
+    Elfheader.cpp
+    FiFo.cpp
+    FPU.cpp
+    Gif.cpp
+    Gif_Logger.cpp
+    Gif_Unit.cpp
+    GS.cpp
+    GSState.cpp
+    Hw.cpp
+    HwRead.cpp
+    HwWrite.cpp
+    Interpreter.cpp
+    IopBios.cpp
+    IopCounters.cpp
+    IopDma.cpp
+    IopGte.cpp
+    IopHw.cpp
+    IopIrq.cpp
+    IopMem.cpp
+    IopSio2.cpp
+    Mdec.cpp
+    Memory.cpp
+    MMI.cpp
+    MTGS.cpp
+    MTVU.cpp
+    MultipartFileReader.cpp
+    OutputIsoFile.cpp
+    Patch.cpp
+    Patch_Memory.cpp
+    Pcsx2Config.cpp
+    PrecompiledHeader.cpp
+    R3000A.cpp
+    R3000AInterpreter.cpp
+    R3000AOpcodeTables.cpp
+    R5900.cpp
+    R5900OpcodeImpl.cpp
+    R5900OpcodeTables.cpp
+    SaveState.cpp
+    ShiftJisToUnicode.cpp
+    Sif.cpp
+    Sif0.cpp
+    Sif1.cpp
+    sif2.cpp
+    Sio.cpp
+    SourceLog.cpp
+    SPR.cpp
+    System.cpp
+    Vif0_Dma.cpp
+    Vif1_Dma.cpp
+    Vif1_MFIFO.cpp
+    Vif.cpp
+    Vif_Codes.cpp
+    Vif_Transfer.cpp
+    Vif_Unpack.cpp
+    vtlb.cpp
+    VU0.cpp
+    VUmicro.cpp
+    VU0micro.cpp
+    VU0microInterp.cpp
+    VU1micro.cpp
+    VU1microInterp.cpp
+    VUflags.cpp
+    VUmicroMem.cpp
+    VUops.cpp
+)
+
+pcsx2_ios_add_sources(pcsx2/CDVD
+    BlockdumpFileReader.cpp
+    CdRom.cpp
+    CDVDaccess.cpp
+    CDVD.cpp
+    CDVDisoReader.cpp
+    InputIsoFile.cpp
+    OutputIsoFile.cpp
+    ChunksCache.cpp
+    CompressedFileReader.cpp
+    CsoFileReader.cpp
+    GzippedFileReader.cpp
+    IsoFS/IsoFile.cpp
+    IsoFS/IsoFSCDVD.cpp
+    IsoFS/IsoFS.cpp
+)
+
+pcsx2_ios_add_sources(pcsx2/IPU
+    IPU.cpp
+    IPU_Fifo.cpp
+    IPUdma.cpp
+    mpeg2lib/Idct.cpp
+    mpeg2lib/Mpeg.cpp
+    yuv2rgb.cpp
+)
+
+pcsx2_ios_add_sources(pcsx2/ps2
+    BiosTools.cpp
+    pgif.cpp
+    LegacyDmac.cpp
+    Iop/IopHwRead.cpp
+    Iop/IopHwWrite.cpp
+    Iop/PsxBios.cpp
+)
+
+pcsx2_ios_add_sources(pcsx2/System
+    SysThreadBase.cpp
+)
+
+pcsx2_ios_add_sources(pcsx2/Utilities
+    FileUtils.cpp
+)
+
+pcsx2_ios_add_sources(pcsx2/ZipTools
+    thread_gzip.cpp
+    thread_lzma.cpp
+)
+
+pcsx2_ios_add_sources(pcsx2/Darwin
+    DarwinFlatFileReader.cpp
+)
+
+# -------------------------------------------------------------------------------
+# Statically linked plugins (GSdx, SPU2-X, LilyPad) - headless subsets
+# -------------------------------------------------------------------------------
+
+# GSdx: core + Null renderer. Xbyak JIT generators, OpenGL/DX11/OpenCL,
+# GTK/X11 windowing, and glib resource generation are all excluded.
+pcsx2_ios_add_sources(plugins/GSdx
+    GS.cpp
+    GSAlignedClass.cpp
+    GSBlock.cpp
+    GSClut.cpp
+    GSCodeBuffer.cpp
+    GSCrc.cpp
+    GSDrawingContext.cpp
+    GSDump.cpp
+    GSLocalMemory.cpp
+    GSPerfMon.cpp
+    GSState.cpp
+    GSTables.cpp
+    GSUtil.cpp
+    GSVector.cpp
+    GSdx.cpp
+    stdafx.cpp
+    PSX/GPU.cpp
+    PSX/GPULocalMemory.cpp
+    PSX/GPURenderer.cpp
+    PSX/GPURendererSW.cpp
+    PSX/GPUState.cpp
+    Renderers/Common/GSDevice.cpp
+    Renderers/Common/GSDirtyRect.cpp
+    Renderers/Common/GSFunctionMap.cpp
+    Renderers/Common/GSOsdManager.cpp
+    Renderers/Common/GSRenderer.cpp
+    Renderers/Common/GSTexture.cpp
+    Renderers/Common/GSVertexTrace.cpp
+    Renderers/Null/GSDeviceNull.cpp
+    Renderers/Null/GSRendererNull.cpp
+    Renderers/Null/GSTextureNull.cpp
+    Renderers/HW/GSHwHack.cpp
+    Renderers/HW/GSRendererHW.cpp
+    Renderers/HW/GSTextureCache.cpp
+)
+
+option(PCSX2_IOS_GSDX_SW "Include non-JIT GSdx software rasterizer sources" OFF)
+if(PCSX2_IOS_GSDX_SW)
+    pcsx2_ios_add_sources(plugins/GSdx
+        Renderers/SW/GSDrawScanline.cpp
+        Renderers/SW/GSRasterizer.cpp
+        Renderers/SW/GSRendererSW.cpp
+        Renderers/SW/GSTextureCacheSW.cpp
+        Renderers/SW/GSTextureSW.cpp
+    )
+endif()
+
+# SPU2-X: DSP core only; ALSA/GTK dialogs and desktop audio backends are out.
+pcsx2_ios_add_sources(plugins/spu2-x/src
+    ADSR.cpp
+    Debug.cpp
+    DplIIdecoder.cpp
+    Dma.cpp
+    Lowpass.cpp
+    Mixer.cpp
+    PrecompiledHeader.cpp
+    PS2E-spu2.cpp
+    ReadInput.cpp
+    RegLog.cpp
+    RegTable.cpp
+    Reverb.cpp
+    SndOut.cpp
+    spu2freeze.cpp
+    Spu2replay.cpp
+    spu2sys.cpp
+    Timestretcher.cpp
+    Wavedump_wav.cpp
+    WavFile.cpp
+)
+
+set(PCSX2_IOS_SPU2_BACKEND "none" CACHE STRING
+    "spu2-x audio backend: none, portaudio, or sdl2")
+set_property(CACHE PCSX2_IOS_SPU2_BACKEND PROPERTY STRINGS none portaudio sdl2)
+if(PCSX2_IOS_SPU2_BACKEND STREQUAL "portaudio")
+    find_library(PCSX2_IOS_PORTAUDIO_LIBRARY portaudio REQUIRED)
+    add_compile_definitions(SPU2X_PORTAUDIO=1)
+    pcsx2_ios_add_sources(plugins/spu2-x/src SndOut_Portaudio.cpp)
+elseif(PCSX2_IOS_SPU2_BACKEND STREQUAL "sdl2")
+    find_library(PCSX2_IOS_SDL2_LIBRARY SDL2 REQUIRED)
+    add_compile_definitions(SPU2X_SDL2=1)
+    pcsx2_ios_add_sources(plugins/spu2-x/src SndOut_SDL.cpp)
+endif()
+
+# LilyPad: portable input manager core; evdev/X11 and DirectInput/XInput out.
+pcsx2_ios_add_sources(plugins/LilyPad
+    DeviceEnumerator.cpp
+    InputManager.cpp
+    KeyboardQueue.cpp
+    LilyPad.cpp
+)
+
+# -------------------------------------------------------------------------------
+# Optional headless port bridge/shim sources (static PS2E plugin bindings,
+# GetCpuProviders(), SIMDE/x86caps shims). Kept out of pcsx2/ios/*.cpp so
+# Milestone 2 arm64 emitters are not picked up implicitly.
+# -------------------------------------------------------------------------------
+set(PCSX2_IOS_BRIDGE_SOURCES "" CACHE STRING
+    "Semicolon-separated headless bridge/shim sources (e.g. pcsx2/ios/headless/PluginManagerStatic.cpp)")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/ios/headless")
+    file(GLOB _ios_headless_sources CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/ios/headless/*.cpp")
+    list(APPEND PCSX2_CORE_SOURCES ${_ios_headless_sources})
+endif()
+foreach(_extra IN LISTS PCSX2_IOS_BRIDGE_SOURCES)
+    if(NOT IS_ABSOLUTE "${_extra}")
+        set(_extra "${CMAKE_CURRENT_SOURCE_DIR}/${_extra}")
+    endif()
+    if(NOT EXISTS "${_extra}")
+        message(FATAL_ERROR "Missing PCSX2_IOS_BRIDGE_SOURCES file: ${_extra}")
+    endif()
+    list(APPEND PCSX2_CORE_SOURCES "${_extra}")
+endforeach()
+
+# -------------------------------------------------------------------------------
+# Enforce exclusions even if additional sources are appended later
+# -------------------------------------------------------------------------------
+set(PCSX2_IOS_FORBIDDEN_SOURCE_REGEX
+    "(^|/)gui/"
+    "(^|/)windows/"
+    "pcsx2/Linux/"
+    "pcsx2/x86/"
+    "pcsx2/Recording/"
+    "pcsx2/RDebug/"
+    "pcsx2/DebugTools/"
+    "pcsx2/PluginManager\\.cpp$"
+    "pcsx2/System/SysCoreThread\\.cpp$"
+    "common/src/Utilities/Windows/"
+    "common/src/Utilities/x86/"
+    "common/src/Utilities/Linux/(LnxMisc|LnxThreads)\\.cpp$"
+    "common/src/Utilities/(wx|CheckedStaticBox|pxCheckBox|pxRadioPanel|pxStaticText|pxWindowTextWriter|ThreadingDialogs).*\\.cpp$"
+    "common/src/x86emitter/"
+    "plugins/GSdx/(Window|xbyak|Renderers/(DX11|OpenGL|OpenCL))/"
+    "plugins/GSdx/.*(CodeGenerator\\.x(86|64)|GSDrawScanlineCodeGenerator\\.cpp|GPUSetupPrimCodeGenerator\\.cpp|GPUDrawScanlineCodeGenerator\\.cpp|GSdxResources\\.cpp|GSPng\\.cpp|GSLzma\\.cpp)"
+    "plugins/spu2-x/src/(Linux|Windows|Config\\.cpp$)"
+    "plugins/LilyPad/(Linux|Windows|Config\\.cpp$|Diagnostics\\.cpp$|DirectInput\\.cpp$|DualShock3\\.cpp$|Global\\.cpp$|HidDevice\\.cpp$|RawInput\\.cpp$|Tooltips\\.cpp$|VKey\\.cpp$|WindowsKeyboard\\.cpp$|WindowsMessaging\\.cpp$|WindowsMouse\\.cpp$|WndProcEater\\.cpp$|XInputEnum\\.cpp$)"
+    "aVUzerorec\\.S$"
+)
+
+string(JOIN "|" _ios_forbidden_regex ${PCSX2_IOS_FORBIDDEN_SOURCE_REGEX})
+list(FILTER PCSX2_CORE_SOURCES EXCLUDE REGEX "${_ios_forbidden_regex}")
+
+foreach(_src IN LISTS PCSX2_CORE_SOURCES)
+    if("${_src}" MATCHES "${_ios_forbidden_regex}")
+        message(FATAL_ERROR "Forbidden source in pcsx2_core: ${_src}")
+    endif()
+endforeach()
+
+# -------------------------------------------------------------------------------
+# Single static library target: pcsx2_core
+# -------------------------------------------------------------------------------
+add_library(pcsx2_core STATIC ${PCSX2_CORE_SOURCES})
+
+if(EXISTS "${PCSX2_IOS_SHIM_DIR}")
+    target_include_directories(pcsx2_core BEFORE PUBLIC "${PCSX2_IOS_SHIM_DIR}")
+endif()
+
+target_include_directories(pcsx2_core PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/common/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/common/include/Utilities"
+    "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2"
+    "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/DebugTools"
+    "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/IPU"
+    "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/System"
+    "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/Utilities"
+    "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/ZipTools"
+    "${CMAKE_CURRENT_SOURCE_DIR}/plugins/GSdx"
+    "${CMAKE_CURRENT_SOURCE_DIR}/plugins/spu2-x/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/plugins/LilyPad"
+    "${SIMDE_ROOT}"
+    "${PCSX2_IOS_GENERATED_DIR}/common/include"
+)
+
+target_compile_options(pcsx2_core PRIVATE -ivfsoverlay "${PCSX2_IOS_VFS_OVERLAY}")
+target_compile_features(pcsx2_core PUBLIC c_std_11 cxx_std_14)
+set(_ios_tree_sources "")
+foreach(_src IN LISTS PCSX2_CORE_SOURCES)
+    if(IS_ABSOLUTE "${_src}")
+        file(RELATIVE_PATH _rel "${CMAKE_CURRENT_SOURCE_DIR}" "${_src}")
+        if(NOT _rel MATCHES "^\\.\\.")
+            list(APPEND _ios_tree_sources "${_src}")
+        endif()
+    else()
+        list(APPEND _ios_tree_sources "${_src}")
+    endif()
+endforeach()
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${_ios_tree_sources})
+
+# System libraries / frameworks used by the portable Darwin ports.
+foreach(_sdk_lib Foundation AudioToolbox CoreAudio z)
+    string(REPLACE "." "_" _sdk_var "${_sdk_lib}")
+    find_library(PCSX2_IOS_LIB_${_sdk_var} ${_sdk_lib})
+    if(PCSX2_IOS_LIB_${_sdk_var})
+        target_link_libraries(pcsx2_core PUBLIC "${PCSX2_IOS_LIB_${_sdk_var}}")
+    endif()
+endforeach()
+
+if(PCSX2_IOS_SPU2_BACKEND STREQUAL "portaudio")
+    target_link_libraries(pcsx2_core PUBLIC "${PCSX2_IOS_PORTAUDIO_LIBRARY}")
+elseif(PCSX2_IOS_SPU2_BACKEND STREQUAL "sdl2")
+    target_link_libraries(pcsx2_core PUBLIC "${PCSX2_IOS_SDL2_LIBRARY}")
+endif()
+
+list(LENGTH PCSX2_CORE_SOURCES PCSX2_CORE_SOURCES_COUNT)
+message(STATUS "pcsx2_core: arm64 iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, "
+    "-mcpu=${PCSX2_IOS_CPU}, interpreter-only, headless (${PCSX2_CORE_SOURCES_COUNT} sources)")

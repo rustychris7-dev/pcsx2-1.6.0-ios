@@ -1,0 +1,52 @@
+name: Build iOS pcsx2_core
+
+on:
+  push:
+    branches: [ main, master, ios ]
+    paths:
+      - 'AGENTS.md'
+      - 'CMakeLists.ios.txt'
+      - '3rdparty/simde/**'
+      - 'pcsx2/**'
+      - 'common/**'
+      - 'plugins/**'
+      - '.github/workflows/build-ios.yml'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-ios-arm64:
+    name: pcsx2_core (arm64 iOS 18.0)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install CMake and Ninja
+        run: brew install cmake ninja
+
+      - name: Select iPhoneOS SDK
+        id: sdk
+        run: echo "sysroot=$(xcrun --sdk iphoneos --show-sdk-path)" >> "$GITHUB_OUTPUT"
+
+      - name: Use iOS CMakeLists
+        run: |
+          mv CMakeLists.txt CMakeLists.desktop.txt
+          cp CMakeLists.ios.txt CMakeLists.txt
+
+      - name: Configure
+        run: |
+          cmake -S . -B build/ios-arm64 -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 \
+            -DCMAKE_OSX_SYSROOT="${{ steps.sdk.outputs.sysroot }}"
+
+      - name: Build pcsx2_core
+        run: cmake --build build/ios-arm64 --target pcsx2_core --parallel
+
+      - name: Verify output
+        run: |
+          test -f build/ios-arm64/libpcsx2_core.a
+          file build/ios-arm64/libpcsx2_core.a
