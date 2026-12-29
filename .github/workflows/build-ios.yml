@@ -119,12 +119,16 @@ jobs:
           overlay.write_text(json.dumps({
               "version": 0,
               "case-sensitive": False,
-              "overlay-files": [
-                  {"name": str(root / "common/include/x86emitter/x86_intrin.h"),
-                   "external-contents": str(root / "pcsx2/ios/include/x86emitter/x86_intrin.h")},
-                  {"name": str(root / "common/include/x86emitter/tools.h"),
-                   "external-contents": str(root / "pcsx2/ios/include/x86emitter/tools.h")}
-              ]
+              "roots": [{
+                  "name": str(root / "common/include/x86emitter"),
+                  "type": "directory",
+                  "contents": [
+                      {"name": "x86_intrin.h", "type": "file",
+                       "external-contents": str(root / "pcsx2/ios/include/x86emitter/x86_intrin.h")},
+                      {"name": "tools.h", "type": "file",
+                       "external-contents": str(root / "pcsx2/ios/include/x86emitter/tools.h")}
+                  ]
+              }]
           }, indent=2))
 
           # clang cross-compiles for aarch64-linux-gnu using the cross libstdc++/libc

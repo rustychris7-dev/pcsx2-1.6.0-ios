@@ -150,11 +150,17 @@ file(WRITE "${PCSX2_IOS_VFS_OVERLAY}"
 "{
   \"version\": 0,
   \"case-sensitive\": false,
-  \"overlay-files\": [
-    {\"name\": \"${CMAKE_CURRENT_SOURCE_DIR}/common/include/x86emitter/x86_intrin.h\",
-     \"external-contents\": \"${PCSX2_IOS_SHIM_DIR}/x86emitter/x86_intrin.h\"},
-    {\"name\": \"${CMAKE_CURRENT_SOURCE_DIR}/common/include/x86emitter/tools.h\",
-     \"external-contents\": \"${PCSX2_IOS_SHIM_DIR}/x86emitter/tools.h\"}
+  \"roots\": [
+    {
+      \"name\": \"${CMAKE_CURRENT_SOURCE_DIR}/common/include/x86emitter\",
+      \"type\": \"directory\",
+      \"contents\": [
+        {\"name\": \"x86_intrin.h\", \"type\": \"file\",
+         \"external-contents\": \"${PCSX2_IOS_SHIM_DIR}/x86emitter/x86_intrin.h\"},
+        {\"name\": \"tools.h\", \"type\": \"file\",
+         \"external-contents\": \"${PCSX2_IOS_SHIM_DIR}/x86emitter/tools.h\"}
+      ]
+    }
   ]
 }\n")
 
