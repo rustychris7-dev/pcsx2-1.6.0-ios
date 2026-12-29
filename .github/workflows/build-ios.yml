@@ -187,25 +187,37 @@ jobs:
                   print(f"=== {src} ({len(err_lines)} error(s)) ===")
                   print("\n".join(err_lines) if err_lines else out.strip()[:4000])
 
-          print()
-          print("=" * 78)
-          print(f"ARM64 syntax check: {len(sources) - len(failures)}/{len(sources)} files OK; "
-                f"{len(failures)} failed")
-          print(f"DEDUPLICATED ERROR SUMMARY: {len(errors_by_msg)} unique error(s), "
-                f"{total_errors} total diagnostic(s)")
-          print("=" * 78)
+          # Group every unique error: message across all files into one numbered
+          # list: "1. [count] error message -> file:line, ..."
           ordered = sorted(errors_by_msg.items(),
                            key=lambda kv: (-len(kv[1]["sources"]), -kv[1]["count"], kv[0]))
+          summary_lines = [
+              f"ARM64 syntax check: {len(sources) - len(failures)}/{len(sources)} files OK; "
+              f"{len(failures)} failed",
+              f"Unique errors: {len(errors_by_msg)} (from {total_errors} diagnostic(s))",
+              "",
+          ]
           for i, (msg, info) in enumerate(ordered, 1):
-              print(f"[{i}] error: {msg}")
-              print(f"    triggered by {len(info['sources'])} file(s): "
-                    + ", ".join(sorted(info["sources"])))
-              locs = sorted(info["locations"])
-              print(f"    locations ({len(locs)}): " + ", ".join(locs[:12])
-                    + (f" ... (+{len(locs) - 12} more)" if len(locs) > 12 else ""))
+              locs = ", ".join(sorted(info["locations"]))
+              summary_lines.append(
+                  f"{i}. [{len(info['sources'])}] {msg} -> {locs}")
+
+          (root / "unique_errors.txt").write_text("\n".join(summary_lines) + "\n")
+
+          print()
+          print("=" * 78)
+          print("\n".join(summary_lines))
           print("=" * 78)
 
           if failures:
-              print(f"{len(failures)} file(s) failed")
+              print(f"{len(failures)} file(s) failed; see unique_errors.txt artifact")
               sys.exit(1)
           PY
+
+      - name: Upload deduplicated error list
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unique-errors
+          path: unique_errors.txt
+          if-no-files-found: warn
