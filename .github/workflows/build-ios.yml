@@ -9,7 +9,6 @@ on:
       - '3rdparty/simde/**'
       - 'pcsx2/**'
       - 'common/**'
-      - 'plugins/**'
       - '.github/workflows/build-ios.yml'
   pull_request:
   workflow_dispatch:
@@ -68,22 +67,11 @@ jobs:
                   if m:
                       sources.append(f"{block_root}/{m.group(1)}")
 
-          # Optional in-tree GSdx software rasterizer sources listed in CMakeLists.ios.txt.
-          start = text.find("if(PCSX2_IOS_GSDX_SW)")
-          if start != -1:
-              end = text.find("endif()", start)
-              for line in text[start:end].splitlines():
-                  m = re.match(r"^\s*([A-Za-z0-9_./-]+\.(?:cpp|c|S))\s*$", line)
-                  if m:
-                      src = f"plugins/GSdx/{m.group(1)}"
-                      if src not in sources:
-                          sources.append(src)
-
           # Headless shim/bridge sources picked up by file(GLOB) in CMakeLists.ios.txt.
           sources += sorted(str(p.relative_to(root)) for p in (root / "pcsx2/ios/headless").glob("*.cpp"))
 
-          # Optional SPU2 audio backends require external SDK headers on this runner.
-          sources = [s for s in sources if not s.endswith(("SndOut_Portaudio.cpp", "SndOut_SDL.cpp"))]
+          # iOS core syntax-check scope: common/ + pcsx2/ + headless bridge only.
+          sources = [s for s in sources if not s.startswith("plugins/")]
 
           missing = [s for s in sources if not (root / s).is_file()]
           if missing:

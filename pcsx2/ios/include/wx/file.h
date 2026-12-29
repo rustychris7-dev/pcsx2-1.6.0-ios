@@ -101,6 +101,13 @@ public:
 
     bool Eof() const { return Tell() >= Length(); }
     bool Flush() const { return m_fd >= 0 && ::fsync(m_fd) == 0; }
+    bool Error() const { return m_fd < 0; }
+    int GetLastError() const { return errno; }
+    bool IsOk() const { return IsOpened(); }
+    size_t LastRead() const { return 0; }
+    bool ReadAll(void* buffer, size_t count) { return Read(buffer, count) == (ssize_t)count; }
+    wxFileOffset Seek(wxFileOffset ofs, int mode = wxFromStart) { return Seek((off_t)ofs, mode) ? Tell() : (wxFileOffset)-1; }
+    wxFileOffset Length() { struct stat st; return (m_fd>=0 && ::fstat(m_fd,&st)==0)?st.st_size:0; }
 
     static bool Exists(const wxString& filename)
     {

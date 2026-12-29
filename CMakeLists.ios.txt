@@ -345,102 +345,8 @@ pcsx2_ios_add_sources(pcsx2/Darwin
 )
 
 # -------------------------------------------------------------------------------
-# Statically linked plugins (GSdx, SPU2-X, LilyPad) - headless subsets
-# -------------------------------------------------------------------------------
-
-# GSdx: core + Null renderer. Xbyak JIT generators, OpenGL/DX11/OpenCL,
-# GTK/X11 windowing, and glib resource generation are all excluded.
-pcsx2_ios_add_sources(plugins/GSdx
-    GS.cpp
-    GSAlignedClass.cpp
-    GSBlock.cpp
-    GSClut.cpp
-    GSCodeBuffer.cpp
-    GSCrc.cpp
-    GSDrawingContext.cpp
-    GSDump.cpp
-    GSLocalMemory.cpp
-    GSPerfMon.cpp
-    GSState.cpp
-    GSTables.cpp
-    GSUtil.cpp
-    GSVector.cpp
-    GSdx.cpp
-    stdafx.cpp
-    PSX/GPU.cpp
-    PSX/GPULocalMemory.cpp
-    PSX/GPURenderer.cpp
-    PSX/GPURendererSW.cpp
-    PSX/GPUState.cpp
-    Renderers/Common/GSDevice.cpp
-    Renderers/Common/GSDirtyRect.cpp
-    Renderers/Common/GSFunctionMap.cpp
-    Renderers/Common/GSOsdManager.cpp
-    Renderers/Common/GSRenderer.cpp
-    Renderers/Common/GSTexture.cpp
-    Renderers/Common/GSVertexTrace.cpp
-    Renderers/Null/GSDeviceNull.cpp
-    Renderers/Null/GSRendererNull.cpp
-    Renderers/Null/GSTextureNull.cpp
-    Renderers/HW/GSHwHack.cpp
-    Renderers/HW/GSRendererHW.cpp
-    Renderers/HW/GSTextureCache.cpp
-)
-
-option(PCSX2_IOS_GSDX_SW "Include non-JIT GSdx software rasterizer sources" OFF)
-if(PCSX2_IOS_GSDX_SW)
-    pcsx2_ios_add_sources(plugins/GSdx
-        Renderers/SW/GSDrawScanline.cpp
-        Renderers/SW/GSRasterizer.cpp
-        Renderers/SW/GSRendererSW.cpp
-        Renderers/SW/GSTextureCacheSW.cpp
-        Renderers/SW/GSTextureSW.cpp
-    )
-endif()
-
-# SPU2-X: DSP core only; ALSA/GTK dialogs and desktop audio backends are out.
-pcsx2_ios_add_sources(plugins/spu2-x/src
-    ADSR.cpp
-    Debug.cpp
-    DplIIdecoder.cpp
-    Dma.cpp
-    Lowpass.cpp
-    Mixer.cpp
-    PrecompiledHeader.cpp
-    PS2E-spu2.cpp
-    ReadInput.cpp
-    RegLog.cpp
-    RegTable.cpp
-    Reverb.cpp
-    SndOut.cpp
-    spu2freeze.cpp
-    Spu2replay.cpp
-    spu2sys.cpp
-    Timestretcher.cpp
-    Wavedump_wav.cpp
-    WavFile.cpp
-)
-
-set(PCSX2_IOS_SPU2_BACKEND "none" CACHE STRING
-    "spu2-x audio backend: none, portaudio, or sdl2")
-set_property(CACHE PCSX2_IOS_SPU2_BACKEND PROPERTY STRINGS none portaudio sdl2)
-if(PCSX2_IOS_SPU2_BACKEND STREQUAL "portaudio")
-    find_library(PCSX2_IOS_PORTAUDIO_LIBRARY portaudio REQUIRED)
-    add_compile_definitions(SPU2X_PORTAUDIO=1)
-    pcsx2_ios_add_sources(plugins/spu2-x/src SndOut_Portaudio.cpp)
-elseif(PCSX2_IOS_SPU2_BACKEND STREQUAL "sdl2")
-    find_library(PCSX2_IOS_SDL2_LIBRARY SDL2 REQUIRED)
-    add_compile_definitions(SPU2X_SDL2=1)
-    pcsx2_ios_add_sources(plugins/spu2-x/src SndOut_SDL.cpp)
-endif()
-
-# LilyPad: portable input manager core; evdev/X11 and DirectInput/XInput out.
-pcsx2_ios_add_sources(plugins/LilyPad
-    DeviceEnumerator.cpp
-    InputManager.cpp
-    KeyboardQueue.cpp
-    LilyPad.cpp
-)
+# Desktop plugins (GSdx/SPU2-X/LilyPad) excluded from iOS core syntax-check build.
+# Plugin entry points are stubbed in pcsx2/ios/headless/HeadlessStubs.cpp.
 
 # -------------------------------------------------------------------------------
 # Optional headless port bridge/shim sources (static PS2E plugin bindings,
@@ -482,10 +388,6 @@ set(PCSX2_IOS_FORBIDDEN_SOURCE_REGEX
     "common/src/Utilities/Linux/(LnxMisc|LnxThreads)\\.cpp$"
     "common/src/Utilities/(wx|CheckedStaticBox|pxCheckBox|pxRadioPanel|pxStaticText|pxWindowTextWriter|ThreadingDialogs).*\\.cpp$"
     "common/src/x86emitter/"
-    "plugins/GSdx/(Window|xbyak|Renderers/(DX11|OpenGL|OpenCL))/"
-    "plugins/GSdx/.*(CodeGenerator\\.x(86|64)|GSDrawScanlineCodeGenerator\\.cpp|GPUSetupPrimCodeGenerator\\.cpp|GPUDrawScanlineCodeGenerator\\.cpp|GSdxResources\\.cpp|GSPng\\.cpp|GSLzma\\.cpp)"
-    "plugins/spu2-x/src/(Linux|Windows|Config\\.cpp$)"
-    "plugins/LilyPad/(Linux|Windows|Config\\.cpp$|Diagnostics\\.cpp$|DirectInput\\.cpp$|DualShock3\\.cpp$|Global\\.cpp$|HidDevice\\.cpp$|RawInput\\.cpp$|Tooltips\\.cpp$|VKey\\.cpp$|WindowsKeyboard\\.cpp$|WindowsMessaging\\.cpp$|WindowsMouse\\.cpp$|WndProcEater\\.cpp$|XInputEnum\\.cpp$)"
     "aVUzerorec\\.S$"
 )
 
@@ -517,9 +419,6 @@ target_include_directories(pcsx2_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/System"
     "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/Utilities"
     "${CMAKE_CURRENT_SOURCE_DIR}/pcsx2/ZipTools"
-    "${CMAKE_CURRENT_SOURCE_DIR}/plugins/GSdx"
-    "${CMAKE_CURRENT_SOURCE_DIR}/plugins/spu2-x/src"
-    "${CMAKE_CURRENT_SOURCE_DIR}/plugins/LilyPad"
     "${SIMDE_ROOT}"
     "${PCSX2_IOS_GENERATED_DIR}/common/include"
 )

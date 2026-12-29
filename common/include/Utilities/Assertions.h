@@ -56,6 +56,15 @@ struct DiagnosticOrigin
     {
     }
 
+    // Common callsites pass (file,line,function,condition,msg). Accept and ignore msg.
+    DiagnosticOrigin(const wxChar *_file, int _line, const FnChar_t *_func, const wxChar *_cond, const wxChar *)
+        : srcfile(_file)
+        , function(_func)
+        , condition(_cond)
+        , line(_line)
+    {
+    }
+
     wxString ToString(const wxChar *msg = NULL) const;
 };
 

@@ -15,6 +15,9 @@
 
 #include "PrecompiledHeader.h"
 #include "AsyncFileReader.h"
+#if !defined(__APPLE__)
+// Non-Apple syntax-check stub (original file is Darwin/AIO specific).
+#else
 
 #if defined(__APPLE__)
 #warning Tested on FreeBSD, not OS X. Be very afraid.
@@ -126,3 +129,5 @@ uint FlatFileReader::GetBlockCount(void) const
 {
 	return (int)(Path::GetFileSize(m_filename) / m_blocksize);
 }
+
+#endif

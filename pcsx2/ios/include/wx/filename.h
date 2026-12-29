@@ -93,6 +93,7 @@ public:
     }
     void Clear() { m_fullPath.Clear(); }
 
+    static bool IsCaseSensitive() { return true; }
     bool IsOk() const { return !m_fullPath.IsEmpty(); }
     bool IsRelative() const { return m_fullPath.IsEmpty() || m_fullPath.GetChar(0) != '/'; }
     bool IsAbsolute() const { return !IsRelative(); }

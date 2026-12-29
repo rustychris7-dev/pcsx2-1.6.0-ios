@@ -1,13 +1,23 @@
-﻿/*  PCSX2 iOS stub: AppConfig.h */
+/*  PCSX2 iOS stub: AppConfig.h */
 #pragma once
 #include "Pcsx2Config.h"
 #include <wx/string.h>
 
-namespace AppConfig {
-    extern Pcsx2Config::RecompilerOptions& GetRecompilerOptions();
-    inline bool IsOkApplyPreset(int) { return true; }
-}
-
-struct VsyncMode { enum Enum { Off=0, Standard=1, Adaptive=2 }; };
-
 extern Pcsx2Config g_Conf;
+
+enum LimiterModeType : int {
+    Limit_Nominal = 0,
+    Limit_Turbo,
+    Limit_Slomo,
+    Limit_Unlimited,
+};
+
+namespace AppConfig {
+    inline bool IsOkApplyPreset(int) { return true; }
+    inline LimiterModeType GetLimiterMode() { return Limit_Nominal; }
+    inline void ApplyGsWindowSettings() {}
+}
+#ifndef PCSX2_IOS_APPCONFIG_GLOBALS_DEFINED
+#define PCSX2_IOS_APPCONFIG_GLOBALS_DEFINED
+inline LimiterModeType g_LimiterMode = Limit_Nominal;
+#endif

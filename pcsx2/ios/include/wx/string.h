@@ -137,6 +137,7 @@ public:
     const std::string& ToStdString() const { return m_utf8; }
     const char* To8BitData() const { return m_utf8.c_str(); }
     wxCharBuffer mb_str() const { return ToUTF8(); }
+    wxCharBuffer mbc_str() const { return ToUTF8(); }
 
     wxCharBuffer ToUTF8() const { return wxCharBuffer(m_utf8); }
     wxCharBuffer ToAscii() const { return wxCharBuffer(m_utf8); }

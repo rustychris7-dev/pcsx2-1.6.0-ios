@@ -29,3 +29,30 @@ const wxChar* EnumToString(SSE_RoundMode id)
         default:               return L"Unknown";
     }
 }
+
+// --- Minimal GS/PAD/SPU2 plugin entry stubs for static link (syntax-check) ---
+#include "PS2Edefs.h"
+extern "C" {
+s32  CALLBACK GSinit() { return 0; }
+void CALLBACK GSshutdown() {}
+s32  CALLBACK GSopen2(void*, u32) { return 0; }
+void CALLBACK GSclose() {}
+void CALLBACK GSsetVsync(int) {}
+void CALLBACK GSreset() {}
+void CALLBACK GSgifTransfer1(u32*, u32) {}
+void CALLBACK GSgifTransfer2(u32*, u32) {}
+void CALLBACK GSgifTransfer3(u32*, u32) {}
+void CALLBACK GSvsync(int) {}
+
+s32  CALLBACK PADinit(u32) { return 0; }
+void CALLBACK PADshutdown() {}
+s32  CALLBACK PADopen(void*) { return 0; }
+void CALLBACK PADclose() {}
+u8   CALLBACK PADstartPoll(int) { return 0; }
+u8   CALLBACK PADpoll(u8) { return 0; }
+
+s32  CALLBACK SPU2init() { return 0; }
+void CALLBACK SPU2shutdown() {}
+s32  CALLBACK SPU2open(void*) { return 0; }
+void CALLBACK SPU2close() {}
+}
