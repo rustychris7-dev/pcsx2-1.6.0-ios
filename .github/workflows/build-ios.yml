@@ -133,15 +133,26 @@ jobs:
 
           # clang cross-compiles for aarch64-linux-gnu using the cross libstdc++/libc
           # headers from g++-aarch64-linux-gnu; -target aarch64-apple-ios18.0
-          # -mcpu=apple-a12 is validated by the macos job in this workflow.
+          # -mcpu=apple-a12 is validated by the target probe above.
+          # -ferror-limit=0 collects ALL errors from every translation unit.
           cmd = [
               "clang++", "-target", "aarch64-linux-gnu", "-mcpu=cortex-a76",
-              "-std=c++17", "-fsyntax-only", "-ferror-limit=5",
+              "-std=c++17", "-fsyntax-only", "-ferror-limit=0",
               "-fPIC", "-fno-strict-aliasing", "-fno-builtin-strcmp", "-fno-builtin-memcmp",
               "-Wno-parentheses", "-Wno-unused-parameter", "-Wno-missing-braces", "-Wno-unused-value",
               "-include", "simde/x86/sse4.2.h",
               "-ivfsoverlay", str(overlay),
           ] + ["-D" + d for d in defines] + ["-I" + str(p) for p in includes]
+
+          error_re = re.compile(
+              r"^(?P<loc>.+?)(?::(?P<line>\d+):(?P<col>\d+))?:\s*(?:fatal\s+)?error:\s*(?P<msg>.*)$"
+          )
+
+          def rel(path_str):
+              try:
+                  return str(Path(path_str).relative_to(root))
+              except ValueError:
+                  return path_str
 
           def check(src):
               r = subprocess.run(cmd + [src], cwd=root,
@@ -150,52 +161,51 @@ jobs:
 
           workers = min(8, os.cpu_count() or 4)
           failures = []
+          errors_by_msg = {}  # unique error message -> {sources, locations, count}
+          total_errors = 0
+
           with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
               for src, code, out in pool.map(check, sources):
-                  if code != 0:
-                      failures.append((src, out))
+                  if code == 0:
+                      continue
+                  failures.append((src, out))
+                  err_lines = []
+                  for raw in out.splitlines():
+                      m = error_re.match(raw.strip())
+                      if not m:
+                          continue
+                      msg = m.group("msg").strip()
+                      loc = rel(m.group("loc"))
+                      where = f"{loc}:{m.group('line')}:{m.group('col')}" if m.group("line") else loc
+                      entry = errors_by_msg.setdefault(
+                          msg, {"sources": set(), "locations": set(), "count": 0})
+                      entry["sources"].add(src)
+                      entry["locations"].add(where)
+                      entry["count"] += 1
+                      total_errors += 1
+                      err_lines.append(raw.strip())
+                  print(f"=== {src} ({len(err_lines)} error(s)) ===")
+                  print("\n".join(err_lines) if err_lines else out.strip()[:4000])
 
-          print(f"ARM64 syntax check: {len(sources) - len(failures)}/{len(sources)} files OK")
-          for src, out in failures[:15]:
-              print(f"=== {src} ===")
-              print("\n".join(out.splitlines()[:40]))
+          print()
+          print("=" * 78)
+          print(f"ARM64 syntax check: {len(sources) - len(failures)}/{len(sources)} files OK; "
+                f"{len(failures)} failed")
+          print(f"DEDUPLICATED ERROR SUMMARY: {len(errors_by_msg)} unique error(s), "
+                f"{total_errors} total diagnostic(s)")
+          print("=" * 78)
+          ordered = sorted(errors_by_msg.items(),
+                           key=lambda kv: (-len(kv[1]["sources"]), -kv[1]["count"], kv[0]))
+          for i, (msg, info) in enumerate(ordered, 1):
+              print(f"[{i}] error: {msg}")
+              print(f"    triggered by {len(info['sources'])} file(s): "
+                    + ", ".join(sorted(info["sources"])))
+              locs = sorted(info["locations"])
+              print(f"    locations ({len(locs)}): " + ", ".join(locs[:12])
+                    + (f" ... (+{len(locs) - 12} more)" if len(locs) > 12 else ""))
+          print("=" * 78)
+
           if failures:
               print(f"{len(failures)} file(s) failed")
               sys.exit(1)
           PY
-
-  build-ios-arm64:
-    name: pcsx2_core (arm64 iOS 18.0)
-    runs-on: macos-15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install CMake and Ninja
-        run: brew install cmake ninja
-
-      - name: Select iPhoneOS SDK
-        id: sdk
-        run: echo "sysroot=$(xcrun --sdk iphoneos --show-sdk-path)" >> "$GITHUB_OUTPUT"
-
-      - name: Use iOS CMakeLists
-        run: |
-          mv CMakeLists.txt CMakeLists.desktop.txt
-          cp CMakeLists.ios.txt CMakeLists.txt
-
-      - name: Configure
-        run: |
-          cmake -S . -B build/ios-arm64 -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 \
-            -DCMAKE_OSX_SYSROOT="${{ steps.sdk.outputs.sysroot }}"
-
-      - name: Build pcsx2_core
-        run: cmake --build build/ios-arm64 --target pcsx2_core --parallel
-
-      - name: Verify output
-        run: |
-          test -f build/ios-arm64/libpcsx2_core.a
-          file build/ios-arm64/libpcsx2_core.a

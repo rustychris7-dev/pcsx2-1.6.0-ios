@@ -5,9 +5,9 @@
 #include "wx/gdicmn.h"
 #include "x86emitter/tools.h"
 
-const wxPoint wxDefaultPosition(0, 0);
-const wxSize wxDefaultSize(0, 0);
-const wxRect wxDefaultRect(0, 0, 0, 0);
+// wxDefaultRect is defined by common/src/Utilities/IniInterface.cpp.
+const wxPoint wxDefaultPosition(wxDefaultCoord, wxDefaultCoord);
+const wxSize wxDefaultSize(wxDefaultCoord, wxDefaultCoord);
 
 __aligned16 x86capabilities x86caps;
 SSE_MXCSR MXCSR_Mask;

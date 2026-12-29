@@ -2,6 +2,8 @@
 
 #pragma once
 
+enum { wxDefaultCoord = -1 };
+
 class wxPoint
 {
 public:
@@ -18,6 +20,8 @@ public:
     wxSize(int x_ = 0, int y_ = 0) : x(x_), y(y_) {}
     int GetWidth() const { return x; }
     int GetHeight() const { return y; }
+    void SetWidth(int w) { x = w; }
+    void SetHeight(int h) { y = h; }
     bool operator==(const wxSize& o) const { return x == o.x && y == o.y; }
     bool operator!=(const wxSize& o) const { return !(*this == o); }
 };
@@ -33,6 +37,17 @@ public:
     int GetY() const { return y; }
     int GetWidth() const { return width; }
     int GetHeight() const { return height; }
+    int GetLeft() const { return x; }
+    int GetTop() const { return y; }
+    int GetRight() const { return x + width - 1; }
+    int GetBottom() const { return y + height - 1; }
+    wxPoint GetPosition() const { return wxPoint(x, y); }
+    wxPoint GetLeftTop() const { return wxPoint(x, y); }
+    wxSize GetSize() const { return wxSize(width, height); }
+    void SetX(int v) { x = v; }
+    void SetY(int v) { y = v; }
+    void SetWidth(int v) { width = v; }
+    void SetHeight(int v) { height = v; }
     bool IsEmpty() const { return width <= 0 || height <= 0; }
     bool operator==(const wxRect& o) const
     {
