@@ -17,7 +17,7 @@ on:
 jobs:
   build-ios-arm64:
     name: pcsx2_core (arm64 iOS 18.0)
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
