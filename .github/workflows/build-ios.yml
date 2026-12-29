@@ -15,6 +15,151 @@ on:
   workflow_dispatch:
 
 jobs:
+  fast-arm64-syntax-check:
+    name: Fast ARM64 syntax check (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install CMake, Ninja and ARM64 cross toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang g++-aarch64-linux-gnu
+
+      - name: Verify clang ARM64 targets
+        run: |
+          clang++ --version
+          aarch64-linux-gnu-g++ --version
+          # Verifies clang accepts the exact Apple A12 / iOS 18.0 target flags
+          # without needing an Apple SDK (empty translation unit).
+          echo 'int pcsx2_a12_check() { return 0; }' | \
+            clang++ -x c++ -target aarch64-apple-ios18.0 -mcpu=apple-a12 -fsyntax-only -
+
+      - name: Syntax-check every source in CMakeLists.ios.txt
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          root = Path.cwd()
+          text = (root / "CMakeLists.ios.txt").read_text()
+          tmp = Path(os.environ.get("RUNNER_TEMP", "/tmp"))
+
+          # Mirror pcsx2_ios_add_sources() blocks from CMakeLists.ios.txt.
+          sources = []
+          block_root = None
+          in_block = False
+          for line in text.splitlines():
+              m = re.match(r"^\s*pcsx2_ios_add_sources\((\S+)\s*$", line)
+              if m:
+                  block_root, in_block = m.group(1), True
+                  continue
+              if in_block:
+                  if re.match(r"^\s*\)\s*$", line):
+                      in_block = False
+                      continue
+                  m = re.match(r"^\s*([A-Za-z0-9_./-]+\.(?:cpp|c|S))\s*$", line)
+                  if m:
+                      sources.append(f"{block_root}/{m.group(1)}")
+
+          # Optional in-tree GSdx software rasterizer sources listed in CMakeLists.ios.txt.
+          start = text.find("if(PCSX2_IOS_GSDX_SW)")
+          if start != -1:
+              end = text.find("endif()", start)
+              for line in text[start:end].splitlines():
+                  m = re.match(r"^\s*([A-Za-z0-9_./-]+\.(?:cpp|c|S))\s*$", line)
+                  if m:
+                      src = f"plugins/GSdx/{m.group(1)}"
+                      if src not in sources:
+                          sources.append(src)
+
+          # Headless shim/bridge sources picked up by file(GLOB) in CMakeLists.ios.txt.
+          sources += sorted(str(p.relative_to(root)) for p in (root / "pcsx2/ios/headless").glob("*.cpp"))
+
+          # Optional SPU2 audio backends require external SDK headers on this runner.
+          sources = [s for s in sources if not s.endswith(("SndOut_Portaudio.cpp", "SndOut_SDL.cpp"))]
+
+          missing = [s for s in sources if not (root / s).is_file()]
+          if missing:
+              sys.exit("Missing sources listed in CMakeLists.ios.txt: " + ", ".join(missing))
+
+          # Mirror add_compile_definitions() from CMakeLists.ios.txt.
+          defines = []
+          m = re.search(r"add_compile_definitions\((.*?)\n\)", text, re.S)
+          if m:
+              for line in m.group(1).splitlines():
+                  line = line.split("#", 1)[0].strip()
+                  defines.extend(line.split())
+
+          # Mirror target_include_directories() from CMakeLists.ios.txt.
+          gen = tmp / "ios-generated" / "common/include"
+          gen.mkdir(parents=True, exist_ok=True)
+          (gen / "svnrev.h").write_text('#define SVN_REV 0ll\n#define SVN_MODS 0\n#define GIT_REV ""\n')
+
+          includes = [root / "pcsx2/ios/include", root]
+          m = re.search(r"target_include_directories\(pcsx2_core PUBLIC(.*?)\)", text, re.S)
+          if m:
+              for token in re.findall(r'"([^"]+)"', m.group(1)):
+                  if token == "${SIMDE_ROOT}":
+                      includes.append(root / "3rdparty/simde")
+                  elif token == "${PCSX2_IOS_GENERATED_DIR}/common/include":
+                      includes.append(gen)
+                  elif token.startswith("${CMAKE_CURRENT_SOURCE_DIR}/"):
+                      includes.append(root / token[len("${CMAKE_CURRENT_SOURCE_DIR}/"):])
+
+          # Clang VFS overlay remaps the desktop x86emitter headers to the iOS shims,
+          # matching -ivfsoverlay in CMakeLists.ios.txt.
+          overlay = tmp / "ios_headers.vfs.yaml"
+          overlay.write_text(json.dumps({
+              "version": 1,
+              "case-sensitive": False,
+              "overlay-files": [
+                  {"name": str(root / "common/include/x86emitter/x86_intrin.h"),
+                   "external-contents": str(root / "pcsx2/ios/include/x86emitter/x86_intrin.h")},
+                  {"name": str(root / "common/include/x86emitter/tools.h"),
+                   "external-contents": str(root / "pcsx2/ios/include/x86emitter/tools.h")}
+              ]
+          }, indent=2))
+
+          # clang cross-compiles for aarch64-linux-gnu using the cross libstdc++/libc
+          # headers from g++-aarch64-linux-gnu; -target aarch64-apple-ios18.0
+          # -mcpu=apple-a12 is validated by the macos job in this workflow.
+          cmd = [
+              "clang++", "-target", "aarch64-linux-gnu", "-mcpu=cortex-a76",
+              "-std=c++14", "-fsyntax-only", "-fmax-errors=5",
+              "-fPIC", "-fno-strict-aliasing", "-fno-builtin-strcmp", "-fno-builtin-memcmp",
+              "-Wno-parentheses", "-Wno-unused-parameter", "-Wno-missing-braces", "-Wno-unused-value",
+              "-include", "simde/x86/sse4.2.h",
+              "-ivfsoverlay", str(overlay),
+          ] + ["-D" + d for d in defines] + ["-I" + str(p) for p in includes]
+
+          def check(src):
+              r = subprocess.run(cmd + [src], cwd=root,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+              return src, r.returncode, r.stdout
+
+          workers = min(8, os.cpu_count() or 4)
+          failures = []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+              for src, code, out in pool.map(check, sources):
+                  if code != 0:
+                      failures.append((src, out))
+
+          print(f"ARM64 syntax check: {len(sources) - len(failures)}/{len(sources)} files OK")
+          for src, out in failures[:15]:
+              print(f"=== {src} ===")
+              print("\n".join(out.splitlines()[:40]))
+          if failures:
+              print(f"{len(failures)} file(s) failed")
+              sys.exit(1)
+          PY
+
   build-ios-arm64:
     name: pcsx2_core (arm64 iOS 18.0)
     runs-on: macos-15
