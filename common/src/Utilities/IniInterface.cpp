@@ -26,7 +26,7 @@ const wxRect wxDefaultRect(wxDefaultCoord, wxDefaultCoord, wxDefaultCoord, wxDef
 template struct FixedInt<100>;
 template struct FixedInt<256>;
 
-wxDirName g_fullBaseDirName = wxDirName(L"");
+wxDirName g_fullBaseDirName = wxDirName(wxString(L""));
 void SetFullBaseDir(wxDirName appRoot)
 {
     g_fullBaseDirName = appRoot;
@@ -46,7 +46,7 @@ static int _calcEnumLength(const wxChar *const *enumArray)
 ScopedIniGroup::ScopedIniGroup(IniInterface &mommy, const wxString &group)
     : m_mom(mommy)
 {
-    pxAssertDev(wxStringTokenize(group, L"/").Count() <= 1, L"Cannot nest more than one group deep per instance of ScopedIniGroup.");
+    pxAssertDev(wxStringTokenizer(group, L"/").CountTokens() <= 1, L"Cannot nest more than one group deep per instance of ScopedIniGroup.");
     m_mom.SetPath(group);
 }
 
@@ -148,7 +148,7 @@ void IniLoader::Entry(const wxString &var, wxFileName &value, const wxFileName d
         value.Normalize();
 
     if (value.HasVolume())
-        value.SetVolume(value.GetVolume().Upper());
+        value.SetVolume(value.GetVolume().MakeUpper());
 }
 
 void IniLoader::Entry(const wxString &var, int &value, const int defvalue)

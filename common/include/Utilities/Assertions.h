@@ -23,6 +23,13 @@
 #endif
 #endif
 
+#ifndef __TFILE__
+#define __TFILE__ __FILE__
+#endif
+#ifndef _TFILE_
+#define _TFILE_ __FILE__
+#endif
+
 #ifndef wxNullChar
 #define wxNullChar ((wxChar *)NULL)
 #endif

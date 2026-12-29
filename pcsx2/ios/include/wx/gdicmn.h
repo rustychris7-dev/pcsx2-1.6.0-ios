@@ -2,7 +2,7 @@
 
 #pragma once
 
-enum { wxDefaultCoord = -1 };
+#include <wx/defs.h>
 
 class wxPoint
 {

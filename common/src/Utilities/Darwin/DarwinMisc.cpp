@@ -19,9 +19,18 @@
 #include <cstdlib>
 
 #include <sys/types.h>
+#if defined(__APPLE__)
 #include <sys/sysctl.h>
+#else
+#include <sys/sysctl.h> /* stub */
+#endif
 
+#if defined(__APPLE__)
 #include <mach/mach_time.h>
+#else
+#include <stdint.h>
+static inline uint64_t mach_absolute_time(void){ return 0; }
+#endif
 
 #define NELEM(x) \
     ((sizeof(x) / sizeof(0 [x])) / ((size_t)(!(sizeof(x) % sizeof(0 [x])))))

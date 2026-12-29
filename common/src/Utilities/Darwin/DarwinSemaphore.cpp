@@ -20,6 +20,7 @@
 
 #include <sys/time.h> // gettimeofday()
 
+#if defined(__APPLE__)
 #include <mach/mach.h>
 #include <mach/task.h>       // semaphore_create() and semaphore_destroy()
 #include <mach/semaphore.h>  // semaphore_*()
@@ -238,3 +239,4 @@ int Threading::Semaphore::Count()
 {
     return __atomic_load_n(&m_counter, __ATOMIC_SEQ_CST);
 }
+#endif

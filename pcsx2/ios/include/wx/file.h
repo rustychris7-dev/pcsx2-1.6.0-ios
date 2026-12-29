@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <wx/defs.h>
 #include <wx/filefn.h>
 #include <wx/string.h>
 
@@ -16,11 +17,17 @@
 #include <unistd.h>
 #include <vector>
 
+#ifndef wxFILE_OK_ONLY
 #define wxFILE_OK_ONLY 0
+#endif
+#ifndef wxFILE_OK_RW
 #define wxFILE_OK_RW 1
+#endif
+#ifndef wxFILE_EXISTS
 #define wxFILE_EXISTS 2
+#endif
 
-enum wxSeekMode { wxFromStart = SEEK_SET, wxFromCurrent = SEEK_CUR, wxFromEnd = SEEK_END };
+// wxSeekMode / wxFrom* are defined in wx/defs.h for the shim build.
 
 enum wxFileKind { wxFILE_KIND_UNKNOWN, wxFILE_KIND_DISK, wxFILE_KIND_TERMINAL };
 
@@ -82,7 +89,7 @@ public:
         return written > 0 ? static_cast<size_t>(written) : 0;
     }
 
-    bool Seek(off_t offset, wxSeekMode mode = wxFromStart)
+    bool Seek(off_t offset, int mode = wxFromStart)
     {
         return m_fd >= 0 && ::lseek(m_fd, offset, mode) != static_cast<off_t>(-1);
     }

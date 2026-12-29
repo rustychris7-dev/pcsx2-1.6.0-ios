@@ -21,6 +21,7 @@
 #include <locale>
 #include <type_traits>
 
+#include <wx/defs.h>
 #include <wx/wxcrt.h>
 
 #ifndef wxT
@@ -134,6 +135,8 @@ public:
     }
     const wxChar* wx_str() const { return wc_str(); }
     const std::string& ToStdString() const { return m_utf8; }
+    const char* To8BitData() const { return m_utf8.c_str(); }
+    wxCharBuffer mb_str() const { return ToUTF8(); }
 
     wxCharBuffer ToUTF8() const { return wxCharBuffer(m_utf8); }
     wxCharBuffer ToAscii() const { return wxCharBuffer(m_utf8); }
@@ -147,6 +150,12 @@ public:
     bool empty() const { return m_utf8.empty(); }
     void Empty() { m_utf8.clear(); }
     void Clear() { m_utf8.clear(); }
+    void reserve(size_t n) { m_utf8.reserve(n); }
+    void push_back(char c) { m_utf8.push_back(c); }
+    std::string::const_iterator begin() const { return m_utf8.begin(); }
+    std::string::const_iterator end() const { return m_utf8.end(); }
+    std::string::iterator begin() { return m_utf8.begin(); }
+    std::string::iterator end() { return m_utf8.end(); }
 
     char GetChar(size_t n) const { return n < m_utf8.size() ? m_utf8[n] : '\0'; }
     char operator[](size_t n) const { return GetChar(n); }
@@ -165,6 +174,8 @@ public:
     }
     wxString UpperCase() const { return wxString(*this).MakeUpper(); }
     wxString LowerCase() const { return wxString(*this).MakeLower(); }
+    wxString Upper() const { return UpperCase(); }
+    wxString Lower() const { return LowerCase(); }
 
     wxString& Trim(bool bFromRight = true)
     {
@@ -202,6 +213,14 @@ public:
     {
         size_t p = m_utf8.rfind(sub.m_utf8);
         return p == std::string::npos ? wxNOT_FOUND : static_cast<int>(p);
+    }
+    size_t find_first_of(const wxString& chars, size_t pos = 0) const
+    {
+        return m_utf8.find_first_of(chars.m_utf8, pos);
+    }
+    size_t find_last_of(const wxString& chars, size_t pos = std::string::npos) const
+    {
+        return m_utf8.find_last_of(chars.m_utf8, pos);
     }
 
     bool StartsWith(const wxString& prefix, wxString* rest = nullptr) const

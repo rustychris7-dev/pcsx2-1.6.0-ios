@@ -65,6 +65,7 @@ public:
     wxString ToString() const { return GetPath(); }
 
     // ------------------------------------------------------------------------
+    bool IsDir() const { return wxFileName::DirExists(); }
     bool IsWritable() const { return IsDirWritable(); }
     bool IsReadable() const { return IsDirReadable(); }
     bool Exists() const { return DirExists(); }

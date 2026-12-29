@@ -20,6 +20,7 @@
 #define wxPATH_NORM_DOTS 0x0020
 #define wxPATH_NORM_ENV_VARS 0x0040
 #define wxPATH_MKDIR_FULL 0x0008
+#define wxPATH_DOS 0x0001
 
 class wxLongLong
 {
@@ -145,6 +146,8 @@ public:
     wxString GetDirs() const { return GetPath(); }
 
     void SetPath(const wxString& path) { Assign(path); }
+    void SetVolume(const wxString&) {}
+    bool IsDir() const { return DirExists(); }
     void SetFullName(const wxString& name)
     {
         wxString base = GetPath();

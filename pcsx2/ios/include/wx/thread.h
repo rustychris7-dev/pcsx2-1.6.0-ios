@@ -3,11 +3,19 @@
 #pragma once
 
 #include <pthread.h>
+#include <unistd.h>
 
 class wxThread
 {
 public:
-    static bool IsMain() { return pthread_main_np() == 1; }
+    static bool IsMain() {
+#if defined(__APPLE__)
+        return pthread_main_np() == 1;
+#else
+        // Linux/Ubuntu syntax-check build: no portable main-thread query here.
+        return true;
+#endif
+    }
 };
 
 class wxTimeSpan

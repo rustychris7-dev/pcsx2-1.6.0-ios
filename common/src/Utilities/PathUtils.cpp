@@ -190,7 +190,7 @@ wxString Path::GetRootDirectory(const wxString &src)
     if (pos == wxString::npos)
         return wxString();
     else
-        return wxString(src.begin(), src.begin() + pos);
+        return src.Mid(0, static_cast<size_t>(pos));
 }
 
 // ------------------------------------------------------------------------

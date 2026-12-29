@@ -19,7 +19,8 @@
 #include <unistd.h>
 
 #if !defined(__APPLE__)
-#error "DarwinThreads.cpp should only be compiled by projects or makefiles targeted at OSX."
+// iOS/Apple-only TU; provide harmless stubs for non-Apple syntax checks.
+namespace Threading { void Sleep(int){} void SpinWait(){} void EnableHiresScheduler(){} void DisableHiresScheduler(){} }
 #else
 
 #include <mach/mach_init.h>

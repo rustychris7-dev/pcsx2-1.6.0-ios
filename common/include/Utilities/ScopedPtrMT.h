@@ -16,6 +16,7 @@
 #pragma once
 
 #include "Threading.h"
+#include <wx/defs.h>
 using Threading::ScopedLock;
 
 // --------------------------------------------------------------------------------------
@@ -34,7 +35,7 @@ protected:
 public:
     typedef T element_type;
 
-    wxEXPLICIT ScopedPtrMT(T *ptr = nullptr)
+    explicit ScopedPtrMT(T *ptr = nullptr)
     {
         m_ptr = ptr;
     }
