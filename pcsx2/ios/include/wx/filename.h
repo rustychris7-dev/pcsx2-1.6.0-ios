@@ -7,6 +7,7 @@
 #include <wx/string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <cerrno>
 #include <climits>
 #include <vector>
 
@@ -18,6 +19,18 @@
 #define wxPATH_NORM_TILDE 0x0010
 #define wxPATH_NORM_DOTS 0x0020
 #define wxPATH_NORM_ENV_VARS 0x0040
+#define wxPATH_MKDIR_FULL 0x0008
+
+class wxLongLong
+{
+    long long m_value;
+
+public:
+    wxLongLong(long long value = 0) : m_value(value) {}
+    long long GetValue() const { return m_value; }
+    long long ToLong() const { return m_value; }
+    operator long long() const { return m_value; }
+};
 
 class wxFileName
 {
@@ -132,6 +145,13 @@ public:
     wxString GetDirs() const { return GetPath(); }
 
     void SetPath(const wxString& path) { Assign(path); }
+    void SetFullName(const wxString& name)
+    {
+        wxString base = GetPath();
+        if (!base.IsEmpty())
+            base += wxString("/");
+        m_fullPath = base + name;
+    }
     void SetName(const wxString& name) { Assign(GetPath() + wxString("/") + name + wxString(".") + GetExt()); }
     void SetExt(const wxString& ext)
     {
@@ -253,8 +273,30 @@ public:
     bool IsDirWritable() const { return access(m_fullPath.c_str(), W_OK) == 0; }
     bool IsDirReadable() const { return access(m_fullPath.c_str(), R_OK) == 0; }
     bool SetCwd() const { return chdir(m_fullPath.c_str()) == 0; }
-    bool Mkdir(int = 0777) const { return mkdir(m_fullPath.c_str(), 0777) == 0; }
+    bool Mkdir(int perm = 0777, int flags = 0) const
+    {
+        wxString path = GetPath();
+        if ((flags & wxPATH_MKDIR_FULL) && !path.IsEmpty() && path != wxString("/")) {
+            wxFileName parent(path);
+            if (!parent.DirExists() && !parent.Mkdir(perm, flags))
+                return false;
+        }
+        return mkdir(m_fullPath.c_str(), static_cast<mode_t>(perm)) == 0 || errno == EEXIST;
+    }
     bool Rmdir() const { return rmdir(m_fullPath.c_str()) == 0; }
+
+    static wxLongLong GetSize(const wxString& path)
+    {
+        struct stat st;
+        return (stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode))
+                   ? wxLongLong(static_cast<long long>(st.st_size))
+                   : wxLongLong(-1);
+    }
+    static const wxString& GetPathSeparators()
+    {
+        static const wxString sep("/");
+        return sep;
+    }
 
     bool SameAs(const wxFileName& other) const
     {

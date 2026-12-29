@@ -19,6 +19,9 @@
 #include <vector>
 #include <codecvt>
 #include <locale>
+#include <type_traits>
+
+#include <wx/wxcrt.h>
 
 #ifndef wxT
 #define wxT(x) L##x
@@ -33,11 +36,20 @@
 #define wxS(x) L##x
 #endif
 
+#ifndef wxChar
 typedef wchar_t wxChar;
+#endif
 typedef std::string wxStdString;
 
 #define wxEmptyString wxString()
 #define wxNOT_FOUND (-1)
+#ifndef __WXFUNCTION__
+#define __WXFUNCTION__ __func__
+#endif
+
+class wxMBConvUTF8 {};
+class wxMBConv {};
+static const wxMBConvUTF8 wxConvUTF8;
 
 class wxCharBuffer
 {
@@ -94,6 +106,7 @@ public:
 
     wxString() = default;
     wxString(const char* s) : m_utf8(s ? s : "") {}
+    wxString(const char* s, const wxMBConvUTF8&) : m_utf8(s ? s : "") {}
     wxString(const wchar_t* s) : m_utf8(wx_ios_detail::wide_to_utf8(s)) {}
     wxString(char c) : m_utf8(1, c) {}
     wxString(wchar_t c) : m_utf8(wx_ios_detail::wide_to_utf8(std::wstring(1, c).c_str())) {}
@@ -111,11 +124,13 @@ public:
     // wxWidgets 3.0 on Unix returns a UTF-8 char* from c_str().
     const char* c_str() const { return m_utf8.c_str(); }
     const char* data() const { return m_utf8.data(); }
+    // wxWidgets 3.0 Unix c_str() is UTF-8 char*, but PCSX2 headers also rely
+    // on implicit conversion to const wxChar* in a few places (e.g. TraceLog.h).
+    operator const wxChar*() const { return wc_str(); }
     const wxChar* wc_str() const
     {
-        static thread_local std::wstring cache;
-        cache = wx_ios_detail::utf8_to_wide(m_utf8.c_str());
-        return cache.c_str();
+        m_wideCache = wx_ios_detail::utf8_to_wide(m_utf8.c_str());
+        return m_wideCache.c_str();
     }
     const wxChar* wx_str() const { return wc_str(); }
     const std::string& ToStdString() const { return m_utf8; }
@@ -397,15 +412,38 @@ public:
     bool operator==(const wchar_t* o) const { return m_utf8 == wx_ios_detail::wide_to_utf8(o); }
     bool operator!=(const wchar_t* o) const { return m_utf8 != wx_ios_detail::wide_to_utf8(o); }
 
+    template <typename T>
+    typename std::enable_if<std::is_arithmetic<T>::value, wxString&>::type
+    operator<<(T value)
+    {
+        m_utf8 += std::to_string(value);
+        return *this;
+    }
+    wxString& operator<<(const wxString& s) { return *this += s; }
+    wxString& operator<<(const char* s) { return *this += s; }
+    wxString& operator<<(const wchar_t* s) { return *this += s; }
+    wxString& operator<<(char c) { return *this += c; }
+
 private:
+    mutable std::wstring m_wideCache;
+
     static wxWCharBuffer FormatVWide(const wxChar* fmt, va_list args)
     {
-        std::wstring out;
-        int n = std::vswprintf(nullptr, 0, fmt, args);
-        if (n > 0) {
-            out.resize(static_cast<size_t>(n) + 1);
-            std::vswprintf(&out[0], out.size(), fmt, args);
-            out.resize(static_cast<size_t>(n));
+        // vswprintf(nullptr, 0, ...) is not portable on Darwin; grow a real
+        // buffer instead while leaving the caller's va_list untouched.
+        std::wstring out(4096, L'\0');
+        for (;;) {
+            va_list copy;
+            va_copy(copy, args);
+            int n = std::vswprintf(&out[0], out.size(), fmt, copy);
+            va_end(copy);
+            if (n >= 0 && static_cast<size_t>(n) < out.size()) {
+                out.resize(static_cast<size_t>(n));
+                break;
+            }
+            if (out.size() >= 0x80000)
+                break;
+            out.resize(out.size() * 2);
         }
         return wxWCharBuffer(out);
     }

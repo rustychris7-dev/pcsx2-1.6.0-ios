@@ -3,6 +3,7 @@
 #pragma once
 
 #include <wx/string.h>
+#include <wx/wxcrt.h>
 
 #ifndef wxT
 #define wxT(x) L##x
