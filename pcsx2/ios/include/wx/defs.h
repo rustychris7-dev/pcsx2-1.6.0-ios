@@ -104,4 +104,3 @@ inline FILE* wxFopen(const char* filename, const char* mode)
     return std::fopen(filename, mode);
 }
 
-#include <wx/gui_stubs.h>
