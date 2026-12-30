@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/wfstream.h */
+/*  PCSX2 iOS headless shim: wx/wfstream.h */
 #pragma once
 #include <wx/stream.h>
 #include <wx/file.h>

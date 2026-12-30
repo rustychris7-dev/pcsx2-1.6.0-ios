@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/stdpaths.h */
+/*  PCSX2 iOS headless shim: wx/stdpaths.h */
 #pragma once
 #include <wx/string.h>
 #include <wx/filename.h>

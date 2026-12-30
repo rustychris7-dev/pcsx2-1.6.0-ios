@@ -59,6 +59,7 @@ inline AppConfigStub g_Conf_App;
 #ifndef PCSX2_PATHDEFS_STUB
 #define PCSX2_PATHDEFS_STUB
 namespace PathDefs { inline wxString Base() { return wxString(); } }
+ inline wxDirName GetCheats() { return wxDirName(wxString("cheats")); }
 #endif
 
 extern "C" void CALLBACK PADsetSlot(u8 port, u8 slot);
