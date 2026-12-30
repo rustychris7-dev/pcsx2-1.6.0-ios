@@ -15,6 +15,7 @@
 
 
 #include "PrecompiledHeader.h"
+#include "AppConfig.h"
 #include "IopCommon.h"
 #include "App.h" // For host irx injection hack
 
