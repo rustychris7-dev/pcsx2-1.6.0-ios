@@ -338,7 +338,7 @@ inline std::ostream& operator<<(std::ostream& os, const wxString& s)
 class wxArrayString : public std::vector<wxString>
 {
 public:
- size_t Count() const { return m_items.size(); }
+ size_t Count() const { return size(); }
     void Add(const wxString& s, size_t copies = 1) { insert(end(), copies, s); }
     size_t GetCount() const { return size(); }
     const wxString& Item(size_t n) const { return at(n); }
