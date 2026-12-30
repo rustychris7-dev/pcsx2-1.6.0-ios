@@ -768,3 +768,6 @@ const pxThread &Exception::BaseThreadError::Thread() const
     pxAssertDev(m_thread != NULL, "NULL thread object on ThreadError exception.");
     return *m_thread;
 }
+
+bool Threading::pxThread::IsMain() { return wxThread::IsMain(); }
+

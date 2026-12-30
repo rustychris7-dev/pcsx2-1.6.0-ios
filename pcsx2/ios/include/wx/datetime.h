@@ -46,6 +46,7 @@ public:
     static wxDateTime UNow() { return Now(); }
     static wxDateTime Today() { return Now(); }
     static wxDateTime GetTimeNow() { return Now(); }
+    static const int GMT0_ = 0; static const int GMT9 = 9; static const int UTC_ = 0;
     wxDateTime& SetToGMT(bool = false) { return *this; }
     int GetYear(int = 0) const { return 0; }
     unsigned short GetMonth(int = 0) const { return 0; }

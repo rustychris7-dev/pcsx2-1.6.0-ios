@@ -18,5 +18,14 @@ public:
 #endif
     }
     static void Sleep(unsigned long ms) { usleep(ms * 1000); }
-    static void Yield() {}
+    static void Yield() {}`n    static bool IsMain() { return true; }
 };
+
+class wxMutex {
+public:
+    enum { wxMUTEX_DEFAULT };
+    wxMutex(int = wxMUTEX_DEFAULT) {}
+    void Lock() {}
+    void Unlock() {}
+};
+class wxMutexLocker { public: wxMutexLocker(wxMutex&){} };

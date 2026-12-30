@@ -1,4 +1,4 @@
-/*  PCSX2 iOS headless shim: wx/utils.h
+﻿/*  PCSX2 iOS headless shim: wx/utils.h
  *  Headless no-op / POSIX-backed utility helpers.
  */
 
@@ -59,3 +59,4 @@ inline int wxMessageBox(const wxString&, const wxString& = wxEmptyString, int = 
 {
     return 0;
 }
+

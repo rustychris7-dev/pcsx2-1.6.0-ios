@@ -6,7 +6,7 @@
 class wxLog {
 public:
     static void SetActiveTarget(wxLog*) {}
-    static wxLog* SetActiveTarget(wxLog&){ return nullptr; }
+    static wxLog* SetActiveTarget(wxLog&){ return nullptr; }`n    static bool EnableLogging(bool = true) { return false; }`n    static void SetLogLevel(int) {}
 };
 class wxLogNull { public: wxLogNull(){} ~wxLogNull(){} };
 class wxMessageOutputDebug {

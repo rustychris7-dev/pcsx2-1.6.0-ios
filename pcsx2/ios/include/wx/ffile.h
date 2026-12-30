@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/ffile.h */
+/*  PCSX2 iOS headless shim: wx/ffile.h */
 #pragma once
 #include <wx/file.h>
 #include <cstdio>
