@@ -24,9 +24,9 @@ jobs:
           set -e
           mkdir -p $HOME/ios-sdk
           cd $HOME/ios-sdk
-          curl -fL -o iPhoneOS.sdk.tar.xz https://github.com
-          tar -xf iPhoneOS.sdk.tar.xz
-          curl -fL -o ldid https://github.com
+          curl -fL -o iPhoneOS16.5.sdk.tar.xz https://github.com || curl -fL -o iPhoneOS16.5.sdk.tar.xz $(curl -s https://github.com | python3 -c "import sys, json; assets = json.load(sys.stdin)['assets']; print([a['browser_download_url'] for a in assets if 'iPhoneOS16.5.sdk.tar.xz' in a['name']][0])")
+          tar -xf iPhoneOS16.5.sdk.tar.xz
+          curl -fL -o ldid $(curl -s https://github.com | python3 -c "import sys, json; assets = json.load(sys.stdin)['assets']; print([a['browser_download_url'] for a in assets if 'ldid_linux_x86_64' in a['name']][0])")
           chmod +x ldid
           sudo mv ldid /usr/local/bin/ldid
 
