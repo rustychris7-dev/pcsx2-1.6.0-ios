@@ -17,15 +17,16 @@ jobs:
       - name: Install Clang, LLD, CMake, and Zip
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld llvm cmake ninja-build zip unzip curl python3
+          sudo apt-get install -y clang lld llvm cmake ninja-build zip unzip curl python3 xz-utils
 
       - name: Fetch iOS SDK and ldid
         run: |
+          set -e
           mkdir -p $HOME/ios-sdk
           cd $HOME/ios-sdk
-          curl -L -o iPhoneOS16.5.sdk.tar.xz https://github.com
-          tar -xf iPhoneOS16.5.sdk.tar.xz
-          curl -L -o ldid https://github.com
+          curl -fL -o iPhoneOS.sdk.tar.xz https://github.com
+          tar -xf iPhoneOS.sdk.tar.xz
+          curl -fL -o ldid https://github.com
           chmod +x ldid
           sudo mv ldid /usr/local/bin/ldid
 
