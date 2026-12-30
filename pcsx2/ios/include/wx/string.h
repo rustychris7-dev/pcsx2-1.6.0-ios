@@ -166,6 +166,42 @@ public:
     wxString operator()(const wxString& a, const wxString& b = wxString(), const wxString& c = wxString(), const wxString& d = wxString()) const { (void)a;(void)b;(void)c;(void)d; return *this; }
 
     wxString Last() const { return m_utf8.empty()?wxString():wxString(m_utf8.substr(m_utf8.size()-1)); }
+    wxString Left(size_t n) const { return wxString(m_utf8.substr(0, std::min(n, m_utf8.size()))); }
+    wxString Mid(size_t pos, size_t count = npos) const { if(pos>=m_utf8.size()) return wxString(); return wxString(m_utf8.substr(pos, count)); }
+    wxString After(char sep) const { return AfterFirst(sep); }
+    bool Contains(const wxString& s) const { return m_utf8.find(s.m_utf8) != std::string::npos; }
+    bool Contains(const char* s) const { return s && m_utf8.find(s) != std::string::npos; }
+    bool StartsWith(const wxString& p) const { return m_utf8.rfind(p.m_utf8, 0) == 0; }
+    bool StartsWith(const char* p) const { return p && m_utf8.rfind(p, 0) == 0; }
+    bool EndsWith(const wxString& sfx) const { if(sfx.m_utf8.size()>m_utf8.size()) return false; return m_utf8.compare(m_utf8.size()-sfx.m_utf8.size(), sfx.m_utf8.size(), sfx.m_utf8) == 0; }
+    bool EndsWith(const char* sfx) const { if(!sfx) return false; std::string s(sfx); if(s.size()>m_utf8.size()) return false; return m_utf8.compare(m_utf8.size()-s.size(), s.size(), s) == 0; }
+    wxString& Replace(const wxString& from, const wxString& to, bool = true) {
+        if(from.m_utf8.empty()) return *this;
+        size_t pos=0; while((pos=m_utf8.find(from.m_utf8,pos))!=std::string::npos){ m_utf8.replace(pos,from.m_utf8.size(),to.m_utf8); pos += to.m_utf8.size(); } return *this;
+    }
+    size_t find(const wxString& s, size_t pos = 0) const { return m_utf8.find(s.m_utf8, pos); }
+    size_t find(const char* s, size_t pos = 0) const { return s ? m_utf8.find(s, pos) : std::string::npos; }
+    size_t rfind(const wxString& s, size_t pos = std::string::npos) const { return m_utf8.rfind(s.m_utf8, pos); }
+    size_t find_first_of(const wxString& s, size_t pos = 0) const { return m_utf8.find_first_of(s.m_utf8, pos); }
+    wxString& Append(const wxString& s){ m_utf8 += s.m_utf8; return *this; }
+    wxString& Append(const char* s){ if(s) m_utf8 += s; return *this; }
+    wxString& Append(char c){ m_utf8 += c; return *this; }
+    wxString& operator+=(const wxString& s){ m_utf8 += s.m_utf8; return *this; }
+    wxString& operator+=(const char* s){ if(s) m_utf8 += s; return *this; }
+    wxString& operator+=(char c){ m_utf8 += c; return *this; }
+    wxString& operator+=(wchar_t c){ wchar_t tmp[2]={c,0}; m_utf8 += wx_ios_detail::wide_to_utf8(tmp); return *this; }
+    bool IsOk() const { return true; }
+    bool IsDir() const { return false; }
+    int Cmp(const wxString& o) const { return m_utf8.compare(o.m_utf8); }
+    int CmpNoCase(const wxString& o) const { return Lower().Cmp(o.Lower()); }
+    int CompareTo(const wxString& o, bool caseSensitive = true) const { return caseSensitive ? Cmp(o) : CmpNoCase(o); }
+    bool IsSameAs(const wxString& o, bool caseSensitive = true) const { return CompareTo(o, caseSensitive)==0; }
+    bool ToLong(long* v, int base = 10) const { if(!v) return false; char* e=nullptr; errno=0; long r=strtol(m_utf8.c_str(), &e, base); if(e==m_utf8.c_str()||*e) return false; *v=r; return true; }
+    bool ToULong(unsigned long* v, int base = 10) const { if(!v) return false; char* e=nullptr; errno=0; unsigned long r=strtoul(m_utf8.c_str(), &e, base); if(e==m_utf8.c_str()||*e) return false; *v=r; return true; }
+    bool ToLongLong(long long* v, int base = 10) const { if(!v) return false; char* e=nullptr; errno=0; long long r=strtoll(m_utf8.c_str(), &e, base); if(e==m_utf8.c_str()||*e) return false; *v=r; return true; }
+    bool ToULongLong(unsigned long long* v, int base = 10) const { if(!v) return false; char* e=nullptr; errno=0; unsigned long long r=strtoull(m_utf8.c_str(), &e, base); if(e==m_utf8.c_str()||*e) return false; *v=r; return true; }
+    bool ToInt(int* v, int base = 10) const { long t; if(!ToLong(&t,base)) return false; if(v) *v=(int)t; return true; }
+    long ToLongDef(long def, int base = 10) const { long v; return ToLong(&v,base)?v:def; }
     wxString substr(size_t pos, size_t n = std::string::npos) const { return wxString(m_utf8.substr(pos,n)); }`n    wxString Substr(size_t from, size_t to) const { if(to==std::string::npos||to>m_utf8.size()) to=m_utf8.size(); if(from>to) from=to; return wxString(m_utf8.substr(from,to-from)); }
     size_t length() const { return m_utf8.size(); }
     std::string::const_iterator begin() const { return m_utf8.begin(); }
@@ -400,6 +436,14 @@ public:
         va_end(args);
         return result;
     }
+    static wxString Format(const char* fmt, ...) {
+        va_list a; va_start(a, fmt);
+        char buf[1024]; vsnprintf(buf, sizeof(buf), fmt, a); va_end(a);
+        return wxString(buf);
+    }
+    static wxString FormatV(const wxChar* fmt, va_list args) { wxString r; r.FormatV(fmt,args); return r; }
+    int Printf(const wxChar* fmt, ...) { va_list a; va_start(a,fmt); int r=FormatV(fmt,a); va_end(a); return r; }
+    int Printf(const char* fmt, ...) { va_list a; va_start(a, fmt); char buf[1024]; vsnprintf(buf,sizeof(buf),fmt,a); va_end(a); m_utf8 = buf; return (int)m_utf8.size(); }
     static wxString Format(const char* fmt, ...)
     {
         va_list args;

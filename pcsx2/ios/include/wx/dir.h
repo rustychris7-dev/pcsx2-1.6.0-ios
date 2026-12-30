@@ -14,7 +14,10 @@ public:
     static bool Exists(const wxString& path) { return wxDirExists(path); }
     static bool Make(const wxString& path, int perm = 0777, int = 0) { if(Exists(path)) return true; return wxMkdir(path, perm); }
     bool GetFirst(wxString*, const wxString& = wxString(), int = 0) const { return false; }
+    wxString GetName() const { return wxString(); }
     bool GetNext(wxString*) const { return false; }
+    bool HasFiles(const wxString& = wxString()) const { return false; }
+    bool HasSubDirs(const wxString& = wxString()) const { return false; }
 };
 
 #ifndef wxDIR_FILES

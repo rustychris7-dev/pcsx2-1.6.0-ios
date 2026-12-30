@@ -17,6 +17,7 @@
 
 #include "MemoryCardFile.h"
 #include <wx/datetime.h>
+extern "C" void CALLBACK PADsetSlot(u8 port, u8 slot);
 
 struct _mcd
 {

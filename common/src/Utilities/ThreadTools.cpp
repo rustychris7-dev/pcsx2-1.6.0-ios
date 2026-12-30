@@ -21,6 +21,7 @@
 #endif
 
 #include "PersistentThread.h"
+#include <wx/thread.h>
 #include "wxBaseTools.h"
 #include "ThreadingInternal.h"
 #include "EventSource.inl"

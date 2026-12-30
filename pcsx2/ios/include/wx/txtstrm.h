@@ -1,6 +1,7 @@
-﻿#pragma once
+#pragma once
 #include <wx/string.h>
 #include <wx/stream.h>
+#include <cstdint>
 
 class wxTextInputStream {
 public:
@@ -13,5 +14,5 @@ class wxTextOutputStream {
 public:
     wxTextOutputStream(wxOutputStream&) {}
     void WriteString(const wxString&) {}
-    void Write32(wxUint32) {}
+    void Write32(uint32_t) {}
 };
