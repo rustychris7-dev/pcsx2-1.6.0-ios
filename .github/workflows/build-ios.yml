@@ -24,9 +24,15 @@ jobs:
           set -e
           mkdir -p $HOME/ios-sdk
           cd $HOME/ios-sdk
-          curl -fL -o iPhoneOS16.5.sdk.tar.xz https://github.com || curl -fL -o iPhoneOS16.5.sdk.tar.xz $(curl -s https://github.com | python3 -c "import sys, json; assets = json.load(sys.stdin)['assets']; print([a['browser_download_url'] for a in assets if 'iPhoneOS16.5.sdk.tar.xz' in a['name']][0])")
+          API_HOST="https://github.com"
+          SDK_URL=$(curl -s "https://${API_HOST}/repos/theos/sdks/releases/latest" | python3 -c "import sys, json; assets = json.load(sys.stdin)['assets']; print([a['browser_download_url'] for a in assets if 'iPhoneOS16.5.sdk.tar.xz' in a['name']][0])")
+          echo "Downloading SDK from $SDK_URL"
+          curl -fL -o iPhoneOS16.5.sdk.tar.xz "$SDK_URL"
           tar -xf iPhoneOS16.5.sdk.tar.xz
-          curl -fL -o ldid $(curl -s https://github.com | python3 -c "import sys, json; assets = json.load(sys.stdin)['assets']; print([a['browser_download_url'] for a in assets if 'ldid_linux_x86_64' in a['name']][0])")
+
+          LDID_URL=$(curl -s "https://${API_HOST}/repos/ProcursusTeam/ldid/releases/latest" | python3 -c "import sys, json; assets = json.load(sys.stdin)['assets']; print([a['browser_download_url'] for a in assets if 'ldid_linux_x86_64' in a['name']][0])")
+          echo "Downloading ldid from $LDID_URL"
+          curl -fL -o ldid "$LDID_URL"
           chmod +x ldid
           sudo mv ldid /usr/local/bin/ldid
 
