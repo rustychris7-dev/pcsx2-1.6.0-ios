@@ -367,3 +367,5 @@ public:
 };
 
 inline int wxAtoi(const wxString& s){ return std::atoi(s.c_str()); }
+
+#include <wx/gui_stubs.h>
