@@ -18,7 +18,8 @@ public:
 #endif
     }
     static void Sleep(unsigned long ms) { usleep(ms * 1000); }
-    static void Yield() {}`n    static bool IsMain() { return true; }
+    static void Yield() {}
+    static bool IsMain() { return true; }
 };
 
 class wxMutex {

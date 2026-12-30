@@ -39,7 +39,8 @@ enum { wxDefaultCoord = -1 };
 typedef std::int64_t wxFileOffset;
 typedef std::int64_t wxLongLong_t;
 
-typedef unsigned long long wxULongLong_t;`nclass wxULongLong
+typedef unsigned long long wxULongLong_t;
+class wxULongLong
 {
     std::uint64_t m_value;
 public:

@@ -8,7 +8,8 @@ class wxFFile {
     FILE* m_fp = nullptr;
 public:
     wxFFile() = default;
-    wxFFile(const wxString& filename, const wxString& mode = wxString("rb")) { Open(filename, mode); }`n    wxFFile(const char* filename, const char* mode = "rb") { Open(wxString(filename), wxString(mode)); }
+    wxFFile(const wxString& filename, const wxString& mode = wxString("rb")) { Open(filename, mode); }
+    wxFFile(const char* filename, const char* mode = "rb") { Open(wxString(filename), wxString(mode)); }
     ~wxFFile() { Close(); }
     bool Open(const wxString& filename, const wxString& mode = wxString("rb")) {
         Close();

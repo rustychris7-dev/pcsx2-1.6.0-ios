@@ -161,7 +161,8 @@ public:
     wxString AfterLast(char c) const { auto p=m_utf8.rfind(c); return p==std::string::npos?wxString():wxString(m_utf8.substr(p+1)); }
     wxString BeforeFirst(char c) const { auto p=m_utf8.find(c); return p==std::string::npos?*this:wxString(m_utf8.substr(0,p)); }
     wxString BeforeLast(char c) const { auto p=m_utf8.rfind(c); return p==std::string::npos?*this:wxString(m_utf8.substr(0,p)); }
-    bool Matches(const wxString& pattern) const { return m_utf8 == pattern.m_utf8; }`n    bool Matches(const char* pattern) const { return pattern && m_utf8 == pattern; }
+    bool Matches(const wxString& pattern) const { return m_utf8 == pattern.m_utf8; }
+    bool Matches(const char* pattern) const { return pattern && m_utf8 == pattern; }
     // Some legacy code mistakenly calls wxString like a functor; provide tolerant overloads for syntax-check builds.
     wxString operator()(const wxString& a, const wxString& b = wxString(), const wxString& c = wxString(), const wxString& d = wxString()) const { (void)a;(void)b;(void)c;(void)d; return *this; }
 
@@ -202,7 +203,8 @@ public:
     bool ToULongLong(unsigned long long* v, int base = 10) const { if(!v) return false; char* e=nullptr; errno=0; unsigned long long r=strtoull(m_utf8.c_str(), &e, base); if(e==m_utf8.c_str()||*e) return false; *v=r; return true; }
     bool ToInt(int* v, int base = 10) const { long t; if(!ToLong(&t,base)) return false; if(v) *v=(int)t; return true; }
     long ToLongDef(long def, int base = 10) const { long v; return ToLong(&v,base)?v:def; }
-    wxString substr(size_t pos, size_t n = std::string::npos) const { return wxString(m_utf8.substr(pos,n)); }`n    wxString Substr(size_t from, size_t to) const { if(to==std::string::npos||to>m_utf8.size()) to=m_utf8.size(); if(from>to) from=to; return wxString(m_utf8.substr(from,to-from)); }
+    wxString substr(size_t pos, size_t n = std::string::npos) const { return wxString(m_utf8.substr(pos,n)); }
+    wxString Substr(size_t from, size_t to) const { if(to==std::string::npos||to>m_utf8.size()) to=m_utf8.size(); if(from>to) from=to; return wxString(m_utf8.substr(from,to-from)); }
     size_t length() const { return m_utf8.size(); }
     std::string::const_iterator begin() const { return m_utf8.begin(); }
     std::string::const_iterator end() const { return m_utf8.end(); }
