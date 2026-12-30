@@ -1,4 +1,4 @@
-name: Build PCSX2iOS IPA
+name: Build PCSX2iOS IPA (Ubuntu Cross-Compile)
 
 on:
   push:
@@ -7,33 +7,63 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-ipa:
-    runs-on: macos-13
-    timeout-minutes: 60
+  build-ipa-ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install build tools
-        run: brew install cmake xcodegen || true
+      - name: Install Clang, LLD, CMake, and Zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm cmake ninja-build zip unzip curl python3
 
-      - name: Build libpcsx2
+      - name: Fetch iOS SDK and ldid
+        run: |
+          mkdir -p $HOME/ios-sdk
+          cd $HOME/ios-sdk
+          curl -L -o iPhoneOS16.5.sdk.tar.xz https://github.com
+          tar -xf iPhoneOS16.5.sdk.tar.xz
+          curl -L -o ldid https://github.com
+          chmod +x ldid
+          sudo mv ldid /usr/local/bin/ldid
+
+      - name: Cross-Compile PCSX2iOS arm64 Binary and Package IPA
         run: |
           set -o pipefail
-          mkdir -p build-ios
+          SDK_PATH=$(find $HOME/ios-sdk -maxdepth 2 -name "iPhoneOS*.sdk" | head -n 1)
+          echo "Using iOS SDK at $SDK_PATH"
+
+          mkdir -p build-ios Payload/PCSX2iOS.app
           cd build-ios
-          (cmake .. -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake -DPLATFORM=OS64 -G "Unix Makefiles" || cmake .. -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0) 2>&1 | tee ../build.log
-          cmake --build . --config Release -j 4 2>&1 | tee -a ../build.log
 
-      - name: Build Xcode Project and Package IPA
-        run: |
-          set -o pipefail
-          cd ios-app
-          if [ -f project.yml ]; then xcodegen generate 2>&1 | tee -a ../build.log; fi
-          xcodebuild -project PCSX2iOS.xcodeproj -scheme PCSX2iOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a ../build.log
-          mkdir -p Payload
-          cp -r build/Release-iphoneos/PCSX2iOS.app Payload/ 2>/dev/null || find ~/Library/Developer/Xcode/DerivedData -name "PCSX2iOS.app" -exec cp -r {} Payload/ \;
-          zip -r ../PCSX2iOS.ipa Payload
+          cmake .. \
+            -G Ninja \
+            -DCMAKE_SYSTEM_NAME=Darwin \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_FLAGS="-target arm64-apple-ios15.0 -isysroot $SDK_PATH" \
+            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios15.0 -isysroot $SDK_PATH -stdlib=libc++" \
+            -DCMAKE_EXE_LINKER_FLAGS="-target arm64-apple-ios15.0 -fuse-ld=lld -isysroot $SDK_PATH" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-target arm64-apple-ios15.0 -fuse-ld=lld -isysroot $SDK_PATH" 2>&1 | tee ../build.log
+
+          ninja -j 4 2>&1 | tee -a ../build.log
+
+          cd ..
+          APP_BIN=$(find build-ios -type f -perm -111 ! -name "*.sh" ! -name "*.cmake" | head -n 1)
+          if [ -n "$APP_BIN" ]; then
+            cp "$APP_BIN" Payload/PCSX2iOS.app/PCSX2iOS
+            cp ios-app/Info.plist Payload/PCSX2iOS.app/Info.plist 2>/dev/null || true
+            ldid -S Payload/PCSX2iOS.app/PCSX2iOS
+            zip -r PCSX2iOS.ipa Payload
+          else
+            echo "error: No compiled arm64 executable found" >> build.log
+            exit 1
+          fi
 
       - name: Extract unique errors on failure
         if: failure()
@@ -52,7 +82,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: macos-errors
+          name: ubuntu-ios-errors
           path: |
             build.log
             unique_errors.txt
