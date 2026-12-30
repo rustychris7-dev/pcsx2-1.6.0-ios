@@ -79,9 +79,12 @@ class wxBoxSizer : public wxSizer { public: explicit wxBoxSizer(int = 0) {} };
 struct pxWindowAndFlags { wxWindow* window=nullptr; int flags=0; };
 class wxPanelWithHelpers : public wxPanel { public: using wxPanel::wxPanel; };
 
+typedef int wxCheckBoxState;
 enum { wxCHK_2STATE=0, wxCHK_3STATE=1, wxCHK_UNDETERMINED=2, wxCHK_CHECKED=1, wxCHK_UNCHECKED=0 };
+class pxStaticText : public wxControl { public: using wxControl::wxControl; void SetLabel(const wxString&){} };
+class pxCheckBox : public wxCheckBox { public: using wxCheckBox::wxCheckBox; };
 class wxCheckBox : public wxControl {
-public: using wxControl::wxControl; bool GetValue() const { return false; } void SetValue(bool) {} int Get3StateValue() const { return 0; } void Set3StateValue(int) {} };
+public: using wxControl::wxControl; bool GetValue() const { return false; } bool IsChecked() const { return GetValue(); } void SetValue(bool) {} wxCheckBoxState Get3StateValue() const { return 0; } void Set3StateValue(wxCheckBoxState) {} };
 class wxRadioButton : public wxControl { public: using wxControl::wxControl; bool GetValue() const { return false; } void SetValue(bool) {} };
 
 class wxFont { public: wxFont()=default; wxFont(int, int, int, int) {} };

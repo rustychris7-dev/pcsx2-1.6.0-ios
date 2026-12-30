@@ -20,6 +20,7 @@
 #include <wx/datetime.h>
 
 #include "GS.h"
+#include "AppConfig.h"
 #include "Gif_Unit.h"
 #include "MTVU.h"
 #include "Elfheader.h"

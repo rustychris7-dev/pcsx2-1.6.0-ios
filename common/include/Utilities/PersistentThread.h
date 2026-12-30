@@ -89,6 +89,10 @@ class pxThread
 {
     DeclareNoncopyableObject(pxThread);
 
+public:
+    static bool IsMain();
+
+
     friend void pxYield(int ms);
 
 protected:

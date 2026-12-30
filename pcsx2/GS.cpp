@@ -22,6 +22,7 @@
 #include "Gif_Unit.h"
 #include "Counters.h"
 #include "GSFrame.h"
+#include "AppConfig.h"
 
 using namespace Threading;
 using namespace R5900;
