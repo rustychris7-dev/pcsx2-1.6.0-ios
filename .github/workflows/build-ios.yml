@@ -1,4 +1,4 @@
-﻿name: iOS Build
+name: iOS Build
 
 on:
   push:
@@ -8,8 +8,8 @@ on:
 
 jobs:
   build-ipa:
-    name: Build PCSX2iOS.ipa (macos-latest)
-    runs-on: macos-latest
+    name: Build PCSX2iOS.ipa (macos-15)
+    runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_16.2.app/Contents/Developer
     steps:
