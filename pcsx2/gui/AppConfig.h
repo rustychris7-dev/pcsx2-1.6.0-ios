@@ -38,6 +38,7 @@ enum DocsModeType
 
 namespace PathDefs
 {
+ inline wxDirName GetCheats() { return wxDirName(wxString("cheats")); }
 	// complete pathnames are returned by these functions.
 	// These are used for initial default values when first configuring PCSX2, or when the
 	// user checks "Use Default paths" option provided on most path selectors.  These are not
