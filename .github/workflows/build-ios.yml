@@ -127,7 +127,7 @@ jobs:
               "clang++", "-target", "aarch64-linux-gnu", "-mcpu=cortex-a76",
               "-std=c++17", "-fsyntax-only", "-ferror-limit=0",
               "-fPIC", "-fno-strict-aliasing", "-fno-builtin-strcmp", "-fno-builtin-memcmp",
-              "-Wno-parentheses", "-Wno-unused-parameter", "-Wno-missing-braces", "-Wno-unused-value",
+              "-Wno-parentheses", "-Wno-unused-parameter", "-Wno-missing-braces", "-Wno-unused-value", "-Wno-c++11-narrowing",
               "-include", "simde/x86/sse4.2.h",
               "-ivfsoverlay", str(overlay),
           ] + ["-D" + d for d in defines] + ["-I" + str(p) for p in includes]

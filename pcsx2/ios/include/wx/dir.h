@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/dir.h */
+/*  PCSX2 iOS headless shim: wx/dir.h */
 #pragma once
 #include <wx/string.h>
 #include <wx/filename.h>
@@ -16,3 +16,16 @@ public:
     bool GetFirst(wxString*, const wxString& = wxString(), int = 0) const { return false; }
     bool GetNext(wxString*) const { return false; }
 };
+
+#ifndef wxDIR_FILES
+#define wxDIR_FILES 0x0001
+#endif
+#ifndef wxDIR_DIRS
+#define wxDIR_DIRS  0x0002
+#endif
+#ifndef wxDIR_HIDDEN
+#define wxDIR_HIDDEN 0x0004
+#endif
+#ifndef wxDIR_DEFAULT
+#define wxDIR_DEFAULT (wxDIR_FILES|wxDIR_DIRS|wxDIR_HIDDEN)
+#endif

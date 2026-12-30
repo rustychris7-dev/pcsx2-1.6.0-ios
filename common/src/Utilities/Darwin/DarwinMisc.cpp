@@ -43,6 +43,16 @@ static inline uint64_t mach_absolute_time(void){ return 0; }
 // For an overview of all of Darwin's sysctls, check:
 // https://developer.apple.com/library/mac/documentation/Darwin/Reference/ManPages/man3/sysctl.3.html
 
+#if !defined(__APPLE__)
+// Non-Apple syntax-check stub (Darwin-only APIs).
+#include <stdint.h>
+u64 GetPhysicalMemory(){ return 0; }
+void InitCPUTicks(){}
+u64 GetTickFrequency(){ return 1000000; }
+u64 GetCPUTicks(){ return 0; }
+wxString GetOSVersionString(){ return wxString("stub"); }
+void ScreensaverAllow(bool){}
+#else
 // Return the total physical memory on the machine, in bytes. Returns 0 on
 // failure (not supported by the operating system).
 u64 GetPhysicalMemory()
@@ -157,3 +167,5 @@ void ScreensaverAllow(bool allow)
 {
     // no-op
 }
+
+#endif

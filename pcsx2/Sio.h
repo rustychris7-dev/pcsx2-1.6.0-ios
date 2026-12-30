@@ -16,6 +16,7 @@
 #pragma once
 
 #include "MemoryCardFile.h"
+#include <wx/datetime.h>
 
 struct _mcd
 {

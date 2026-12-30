@@ -26,3 +26,11 @@ enum wxLanguage
 inline wxString pxGetTranslation(const wxString& s) { return s; }
 
 #define wxGETTEXT_INTL
+
+inline const wxChar* wxGetTranslation_inline(const wxChar* s){ return s; }
+#ifndef wxGetTranslation
+#define wxGetTranslation(s) (s)
+#endif
+#ifndef _
+#define _(s) wxGetTranslation(s)
+#endif

@@ -59,3 +59,11 @@ public:
 extern const wxPoint wxDefaultPosition;
 extern const wxSize wxDefaultSize;
 extern const wxRect wxDefaultRect;
+
+class wxColour {
+public:
+    unsigned char r=0,g=0,b=0,a=255;
+    wxColour() = default;
+    wxColour(unsigned char R,unsigned char G,unsigned char B,unsigned char A=255):r(R),g(G),b(B),a(A){}
+};
+typedef wxColour wxColor;

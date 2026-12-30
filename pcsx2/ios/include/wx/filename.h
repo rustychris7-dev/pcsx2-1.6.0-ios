@@ -64,6 +64,7 @@ class wxFileName
 public:
     wxFileName() = default;
     wxFileName(const wxString& fullpath) { Assign(fullpath); }
+    wxFileName(const wxString& path, const wxString& name) { Assign(path, name); }
     wxFileName(const wxString& volume, const wxString& path, const wxString& name)
     {
         Assign(volume, path, name);
@@ -312,3 +313,31 @@ public:
     bool operator==(const wxFileName& o) const { return SameAs(o); }
     bool operator!=(const wxFileName& o) const { return !SameAs(o); }
 };
+
+#ifndef wxDIR_FILES
+#define wxDIR_FILES 0x0001
+#endif
+#ifndef wxDIR_DIRS
+#define wxDIR_DIRS  0x0002
+#endif
+#ifndef wxDIR_HIDDEN
+#define wxDIR_HIDDEN 0x0004
+#endif
+
+inline bool wxCopyFile(const wxString& src, const wxString& dst, bool overwrite = true) {
+    if (!overwrite && wxFileExists(dst)) return false;
+    FILE* in = std::fopen(src.ToUTF8().data(), "rb");
+    if (!in) return false;
+    FILE* out = std::fopen(dst.ToUTF8().data(), "wb");
+    if (!out) { std::fclose(in); return false; }
+    char buf[4096]; size_t n; bool ok=true;
+    while ((n=fread(buf,1,sizeof(buf),in))>0) { if (fwrite(buf,1,n,out)!=n) { ok=false; break; } }
+    std::fclose(in); std::fclose(out);
+    return ok;
+}
+inline bool wxRenameFile(const wxString& src, const wxString& dst, bool overwrite = true) {
+    if (!overwrite && wxFileExists(dst)) return false;
+    if (overwrite) ::remove(dst.ToUTF8().data());
+    return ::rename(src.ToUTF8().data(), dst.ToUTF8().data()) == 0;
+}
+inline FILE* wxFopen(const wxFileName& fn, const char* mode) { return std::fopen(fn.GetFullPath().ToUTF8().data(), mode); }

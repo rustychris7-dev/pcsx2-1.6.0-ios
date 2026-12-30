@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/datetime.h */
+/*  PCSX2 iOS headless shim: wx/datetime.h */
 #pragma once
 #include <wx/string.h>
 #include <ctime>
@@ -26,6 +26,8 @@ public:
     wxTimeSpan Subtract(const wxTimeSpan& other) const { wxTimeSpan t; t.m_ms = m_ms - other.m_ms; return t; }
     wxTimeSpan operator-(const wxTimeSpan& o) const { return Subtract(o); }
     wxTimeSpan operator+(const wxTimeSpan& o) const { wxTimeSpan t; t.m_ms = m_ms + o.m_ms; return t; }
+    wxTimeSpan& operator+=(const wxTimeSpan& o) { m_ms += o.m_ms; return *this; }
+    wxTimeSpan& operator-=(const wxTimeSpan& o) { m_ms -= o.m_ms; return *this; }
     bool operator<(const wxTimeSpan& o) const { return m_ms < o.m_ms; }
     bool operator>(const wxTimeSpan& o) const { return m_ms > o.m_ms; }
     bool operator<=(const wxTimeSpan& o) const { return m_ms <= o.m_ms; }

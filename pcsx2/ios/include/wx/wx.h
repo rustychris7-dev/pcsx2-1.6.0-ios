@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/wx.h */
+/*  PCSX2 iOS headless shim: wx/wx.h */
 #pragma once
 #include <wx/defs.h>
 #include <wx/string.h>
@@ -15,3 +15,4 @@
 #include <wx/utils.h>
 #include <wx/tokenzr.h>
 #include <wx/dir.h>
+#include <wx/window.h>

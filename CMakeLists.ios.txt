@@ -91,6 +91,7 @@ add_compile_options(
     -Wno-unused-parameter
     -Wno-missing-braces
     -Wno-unused-value
+    -Wno-c++11-narrowing
 )
 
 # Interpreter-only / headless / static-plugin / memory-budget definitions.

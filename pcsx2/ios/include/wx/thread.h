@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/thread.h */
+/*  PCSX2 iOS headless shim: wx/thread.h */
 
 #pragma once
 

@@ -44,8 +44,13 @@ class wxULongLong
     std::uint64_t m_value;
 
 public:
-    wxULongLong(std::uint64_t value = 0) : m_value(value) {}
-    wxULongLong(long long value) : m_value(static_cast<std::uint64_t>(value)) {}
+    wxULongLong() : m_value(0) {}
+    wxULongLong(std::uint64_t value) : m_value(value) {}
+    wxULongLong(std::int64_t value) : m_value(static_cast<std::uint64_t>(value)) {}
+    wxULongLong(unsigned int value) : m_value(value) {}
+    wxULongLong(int value) : m_value(static_cast<std::uint64_t>(static_cast<std::int64_t>(value))) {}
+    wxULongLong(unsigned long value) : m_value(static_cast<std::uint64_t>(value)) {}
+    wxULongLong(long value) : m_value(static_cast<std::uint64_t>(static_cast<std::int64_t>(value))) {}
     std::uint64_t GetValue() const { return m_value; }
     unsigned long GetLo() const { return static_cast<unsigned long>(m_value & 0xffffffffu); }
     unsigned long GetHi() const { return static_cast<unsigned long>((m_value >> 32) & 0xffffffffu); }

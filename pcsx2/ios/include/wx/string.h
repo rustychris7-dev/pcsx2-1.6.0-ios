@@ -58,8 +58,10 @@ class wxCharBuffer
 
 public:
     wxCharBuffer() = default;
-    explicit wxCharBuffer(const std::string& s) : m_data(s) {}
-    explicit wxCharBuffer(const char* s) : m_data(s ? s : "") {}
+    wxCharBuffer(const std::string& s) : m_data(s) {}
+    wxCharBuffer(const char* s) : m_data(s ? s : "") {}
+    wxCharBuffer(const wxCharBuffer&) = default;
+    wxCharBuffer& operator=(const wxCharBuffer&) = default;
 
     const char* data() const { return m_data.c_str(); }
     size_t length() const { return m_data.size(); }
