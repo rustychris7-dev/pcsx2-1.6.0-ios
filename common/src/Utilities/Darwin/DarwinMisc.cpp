@@ -1,3 +1,13 @@
+#include <sys/types.h>
+#include <sys/sysctl.h>
+#ifndef CTL_KERN
+#define CTL_KERN 1
+#define CTL_HW 6
+#define KERN_OSTYPE 1
+#define KERN_OSRELEASE 2
+#define HW_MACHINE 1
+#define HW_MEMSIZE 24
+#endif
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2014  PCSX2 Dev Team
  *
