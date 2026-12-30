@@ -38,11 +38,17 @@ jobs:
           SDK_PATH=$(find $HOME/ios-sdk -maxdepth 2 -name "iPhoneOS*.sdk" | head -n 1)
           echo "Using iOS SDK at $SDK_PATH"
 
+          if [ -f CMakeLists.ios.txt ] && [ ! -f CMakeLists.txt.bak ]; then
+            cp CMakeLists.txt CMakeLists.txt.bak
+            cp CMakeLists.ios.txt CMakeLists.txt
+          fi
+
           mkdir -p build-ios Payload/PCSX2iOS.app
           cd build-ios
 
           cmake .. \
             -G Ninja \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_SYSTEM_NAME=Darwin \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
