@@ -1,57 +1,58 @@
 name: Build PCSX2iOS IPA
 
 on:
-push:
-branches: [ main ]
-workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-build-ipa:
-runs-on: macos-15
-timeout-minutes: 60
-steps:
-- name: Checkout repository
-uses: actions/checkout@v4
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-- name: Install build tools
-run: brew install cmake xcodegen || true
+      - name: Install build tools
+        run: brew install cmake xcodegen || true
 
-- name: Build libpcsx2
-run: |
-set -o pipefail
-mkdir -p build-ios
-cd build-ios
-(cmake .. -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake -DPLATFORM=OS64 -G "Unix Makefiles" || cmake .. -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0) 2>&1 | tee ../build.log
-cmake --build . --config Release -j 4 2>&1 | tee -a ../build.log
+      - name: Build libpcsx2
+        run: |
+          set -o pipefail
+          mkdir -p build-ios
+          cd build-ios
+          (cmake .. -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake -DPLATFORM=OS64 -G "Unix Makefiles" || cmake .. -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0) 2>&1 | tee ../build.log
+          cmake --build . --config Release -j 4 2>&1 | tee -a ../build.log
 
-- name: Build Xcode Project and Package IPA
-run: |
-set -o pipefail
-cd ios-app
-if [ -f project.yml ]; then xcodegen generate 2>&1 | tee -a ../build.log; fi
-xcodebuild -project PCSX2iOS.xcodeproj -scheme PCSX2iOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a ../build.log
-mkdir -p Payload
-cp -r build/Release-iphoneos/PCSX2iOS.app Payload/ 2>/dev/null || find ~/Library/Developer/Xcode/DerivedData -name "PCSX2iOS.app" -exec cp -r {} Payload/ \;
-zip -r ../PCSX2iOS.ipa Payload
+      - name: Build Xcode Project and Package IPA
+        run: |
+          set -o pipefail
+          cd ios-app
+          if [ -f project.yml ]; then xcodegen generate 2>&1 | tee -a ../build.log; fi
+          xcodebuild -project PCSX2iOS.xcodeproj -scheme PCSX2iOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a ../build.log
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/PCSX2iOS.app Payload/ 2>/dev/null || find ~/Library/Developer/Xcode/DerivedData -name "PCSX2iOS.app" -exec cp -r {} Payload/ \;
+          zip -r ../PCSX2iOS.ipa Payload
 
-- name: Extract unique errors on failure
-if: failure()
-run: |
-grep -E "error" build.log | sort -u > unique_errors.txt || true
-cat unique_errors.txt
+      - name: Extract unique errors on failure
+        if: failure()
+        run: |
+          grep -E "error" build.log | sort -u > unique_errors.txt || true
+          cat unique_errors.txt
 
-- name: Upload PCSX2iOS.ipa
-if: success()
-uses: actions/upload-artifact@v4
-with:
-name: PCSX2iOS-ipa
-path: PCSX2iOS.ipa
+      - name: Upload PCSX2iOS.ipa
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PCSX2iOS-ipa
+          path: PCSX2iOS.ipa
 
-- name: Upload error log on failure
-if: failure()
-uses: actions/upload-artifact@v4
-with:
-name: macos-errors
-path: |
-build.log
-unique_errors.txt
+      - name: Upload error log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-errors
+          path: |
+            build.log
+            unique_errors.txt
