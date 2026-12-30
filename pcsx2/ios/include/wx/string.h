@@ -282,7 +282,6 @@ public:
     wxString& operator<<(char c) { return *this += c; }
 
  mutable std::wstring m_wideCache;
- void Append(const wxString& s) { *this += s; }
  void Append(const char* s, size_t n) { if (s && n) *this += wxString(std::string(s, n).c_str()); }
  void Append(const wxChar* s, size_t n) { if (s && n) *this += wxString(std::wstring(s, n).c_str()); }
  bool FormatV(const wxChar* fmt, va_list args) { if (!fmt) return false; wchar_t wbuf[1024]; vswprintf(wbuf, 1024, fmt, args); *this = wxString(wbuf); return true; }
