@@ -1,4 +1,3 @@
-#include "PageFaultSource.h"
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2010  PCSX2 Dev Team
  *
@@ -187,9 +186,6 @@ void HostSys::MmapResetPtr(void *base, size_t size)
     void *result = MmapReservePtr(base, size);
 
  pxAssert(false);
-                                                "Virtual memory decommit failed: memory at 0x%08X -> 0x%08X could not be remapped.  "
-                                                "This is likely caused by multi-thread memory contention.",
-                                                base, (uptr)base + size));
 }
 
 void *HostSys::MmapReserve(uptr base, size_t size)
