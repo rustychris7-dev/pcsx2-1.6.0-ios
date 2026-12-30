@@ -57,7 +57,7 @@ class wxCharBuffer
     std::string m_data;
 
 public:
- size_t Count() const { return size(); }
+ size_t Count() const { return length(); }
     wxCharBuffer() = default;
     wxCharBuffer(const std::string& s) : m_data(s) {}
     wxCharBuffer(const char* s) : m_data(s ? s : "") {}
@@ -74,7 +74,7 @@ class wxWCharBuffer
     std::wstring m_data;
 
 public:
- size_t Count() const { return size(); }
+ size_t Count() const { return length(); }
     wxWCharBuffer() = default;
     explicit wxWCharBuffer(const std::wstring& s) : m_data(s) {}
 
@@ -107,7 +107,7 @@ class wxString
     std::string m_utf8;
 
 public:
- size_t Count() const { return size(); }
+ size_t Count() const { return length(); }
     static const size_t npos = static_cast<size_t>(-1);
 
     wxString() = default;
@@ -338,7 +338,7 @@ inline std::ostream& operator<<(std::ostream& os, const wxString& s)
 class wxArrayString : public std::vector<wxString>
 {
 public:
- size_t Count() const { return size(); }
+ size_t Count() const { return length(); }
     void Add(const wxString& s, size_t copies = 1) { insert(end(), copies, s); }
     size_t GetCount() const { return size(); }
     const wxString& Item(size_t n) const { return at(n); }
