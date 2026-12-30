@@ -5,6 +5,7 @@
 #pragma once
 
 #include <wx/string.h>
+#include <wx/filefn.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <cerrno>
@@ -260,6 +261,8 @@ public:
         return true;
     }
 
+    static bool FileExists(const wxString& path) { return ::access(path.ToUTF8().data(), F_OK) == 0; }
+    static bool DirExists(const wxString& path) { struct stat st; return ::stat(path.ToUTF8().data(), &st)==0 && S_ISDIR(st.st_mode); }
     bool FileExists() const
     {
         struct stat st;
@@ -341,3 +344,4 @@ inline bool wxRenameFile(const wxString& src, const wxString& dst, bool overwrit
     return ::rename(src.ToUTF8().data(), dst.ToUTF8().data()) == 0;
 }
 inline FILE* wxFopen(const wxFileName& fn, const char* mode) { return std::fopen(fn.GetFullPath().ToUTF8().data(), mode); }
+inline wxString wxGetCwd() { wxFileName cwd; cwd.AssignCwd(); return cwd.GetFullPath(); }

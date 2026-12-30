@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/window.h (minimal GUI stubs) */
+/*  PCSX2 iOS headless shim: wx/window.h (minimal GUI stubs) */
 #pragma once
 #include <wx/defs.h>
 #include <wx/string.h>
@@ -48,7 +48,7 @@ public:
     virtual void SetPosition(const wxPoint&) {}
     virtual wxPoint GetPosition() const { return wxDefaultPosition; }
     virtual void Centre() {}
-    virtual void Enable(bool = true) {}
+    virtual bool Enable(bool = true) { return true; }
     virtual void SetFocus() {}
     virtual wxWindow* GetParent() const { return nullptr; }
     virtual void SetName(const wxString&) {}

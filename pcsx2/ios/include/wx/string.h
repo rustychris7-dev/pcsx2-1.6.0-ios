@@ -153,8 +153,21 @@ public:
     bool empty() const { return m_utf8.empty(); }
     void Empty() { m_utf8.clear(); }
     void Clear() { m_utf8.clear(); }
+    void clear() { m_utf8.clear(); }
     void reserve(size_t n) { m_utf8.reserve(n); }
     void push_back(char c) { m_utf8.push_back(c); }
+    const char* utf8_str() const { return m_utf8.c_str(); }
+    wxString AfterFirst(char c) const { auto p=m_utf8.find(c); return p==std::string::npos?wxString():wxString(m_utf8.substr(p+1)); }
+    wxString AfterLast(char c) const { auto p=m_utf8.rfind(c); return p==std::string::npos?wxString():wxString(m_utf8.substr(p+1)); }
+    wxString BeforeFirst(char c) const { auto p=m_utf8.find(c); return p==std::string::npos?*this:wxString(m_utf8.substr(0,p)); }
+    wxString BeforeLast(char c) const { auto p=m_utf8.rfind(c); return p==std::string::npos?*this:wxString(m_utf8.substr(0,p)); }
+    bool Matches(const wxString& pattern) const { return m_utf8 == pattern.m_utf8; }`n    bool Matches(const char* pattern) const { return pattern && m_utf8 == pattern; }
+    // Some legacy code mistakenly calls wxString like a functor; provide tolerant overloads for syntax-check builds.
+    wxString operator()(const wxString& a, const wxString& b = wxString(), const wxString& c = wxString(), const wxString& d = wxString()) const { (void)a;(void)b;(void)c;(void)d; return *this; }
+
+    wxString Last() const { return m_utf8.empty()?wxString():wxString(m_utf8.substr(m_utf8.size()-1)); }
+    wxString substr(size_t pos, size_t n = std::string::npos) const { return wxString(m_utf8.substr(pos,n)); }`n    wxString Substr(size_t from, size_t to) const { if(to==std::string::npos||to>m_utf8.size()) to=m_utf8.size(); if(from>to) from=to; return wxString(m_utf8.substr(from,to-from)); }
+    size_t length() const { return m_utf8.size(); }
     std::string::const_iterator begin() const { return m_utf8.begin(); }
     std::string::const_iterator end() const { return m_utf8.end(); }
     std::string::iterator begin() { return m_utf8.begin(); }
@@ -372,8 +385,11 @@ public:
     int CmpNoCase(const wxString& other) const { return CompareTo(other, false); }
 
     static wxString fromUTF8(const char* s) { return wxString(s); }
+    static wxString From8BitData(const char* s) { return wxString(s ? s : ""); }
     static wxString FromUTF8(const char* s) { return wxString(s); }
-    static wxString FromAscii(const char* s) { return wxString(s); }
+    static wxString FromUTF8(const char* s, size_t len) { return wxString(std::string(s?s:"", s?len:0)); }
+    static wxString FromUTF8(const std::string& s) { return wxString(s); }
+    static wxString FromAscii(const char* s) { return wxString(s ? s : ""); }
 
     static wxString Format(const wxChar* fmt, ...)
     {
@@ -517,3 +533,9 @@ public:
         });
     }
 };
+
+inline int wxAtoi(const wxString& s){ return std::atoi(s.c_str()); }
+inline long wxAtol(const wxString& s){ return std::atol(s.c_str()); }
+inline bool wxIsdigit(int c){ return std::isdigit(c)!=0; }
+inline bool wxIsspace(int c){ return std::isspace(c)!=0; }
+inline bool wxIsalnum(int c){ return std::isalnum(c)!=0; }

@@ -48,15 +48,15 @@ wxString DiagnosticOrigin::ToString(const wxChar *msg) const
 {
     FastFormatUnicode message;
 
-    message.Write(L"%ls(%d) : assertion failed:\n", srcfile, line);
+    message.Write(L"%ls(%d) : assertion failed:\n", srcfile.wc_str(), line);
 
-    if (function != NULL)
-        message.Write("    Function:  %s\n", function);
+    if (!function.empty())
+        message.Write("    Function:  %s\n", function.c_str());
 
     message.Write(L"    Thread:    %s\n", WX_STR(Threading::pxGetCurrentThreadName()));
 
-    if (condition != NULL)
-        message.Write(L"    Condition: %ls\n", condition);
+    if (!condition.IsEmpty())
+        message.Write(L"    Condition: %ls\n", condition.wc_str());
 
     if (msg != NULL)
         message.Write(L"    Message:   %ls\n", msg);

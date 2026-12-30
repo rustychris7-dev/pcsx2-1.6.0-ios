@@ -8,7 +8,7 @@ class wxFFile {
     FILE* m_fp = nullptr;
 public:
     wxFFile() = default;
-    wxFFile(const wxString& filename, const wxString& mode = wxString("rb")) { Open(filename, mode); }
+    wxFFile(const wxString& filename, const wxString& mode = wxString("rb")) { Open(filename, mode); }`n    wxFFile(const char* filename, const char* mode = "rb") { Open(wxString(filename), wxString(mode)); }
     ~wxFFile() { Close(); }
     bool Open(const wxString& filename, const wxString& mode = wxString("rb")) {
         Close();
@@ -26,3 +26,4 @@ public:
     long Tell() const { return m_fp ? std::ftell(m_fp) : -1; }
     FILE* fp() const { return m_fp; }
 };
+

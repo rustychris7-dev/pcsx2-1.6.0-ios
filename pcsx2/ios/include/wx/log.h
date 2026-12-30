@@ -3,6 +3,12 @@
 #include <cstdio>
 #include <cstdarg>
 
+class wxLog {
+public:
+    static void SetActiveTarget(wxLog*) {}
+    static wxLog* SetActiveTarget(wxLog&){ return nullptr; }
+};
+class wxLogNull { public: wxLogNull(){} ~wxLogNull(){} };
 class wxMessageOutputDebug {
 public:
     void Printf(const char* fmt, ...) {

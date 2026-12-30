@@ -70,7 +70,7 @@ IniInterface::IniInterface(wxConfigBase *config)
 
 IniInterface::IniInterface()
 {
-    m_Config = wxConfigBase::Get(false);
+    m_Config = wxConfigBase::Get();
 }
 
 IniInterface::~IniInterface()

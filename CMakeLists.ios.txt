@@ -226,7 +226,6 @@ pcsx2_ios_add_sources(pcsx2
     COP2.cpp
     Counters.cpp
     GameDatabase.cpp
-    Dump.cpp
     Elfheader.cpp
     FiFo.cpp
     FPU.cpp

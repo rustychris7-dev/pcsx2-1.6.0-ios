@@ -43,27 +43,19 @@ typedef char FnChar_t;
 // --------------------------------------------------------------------------------------
 struct DiagnosticOrigin
 {
-    const wxChar *srcfile;
-    const FnChar_t *function;
-    const wxChar *condition;
-    int line;
+    wxString srcfile;
+    std::string function;
+    wxString condition;
+    int line = 0;
 
-    DiagnosticOrigin(const wxChar *_file, int _line, const FnChar_t *_func, const wxChar *_cond = NULL)
-        : srcfile(_file)
-        , function(_func)
-        , condition(_cond)
-        , line(_line)
-    {
-    }
-
-    // Common callsites pass (file,line,function,condition,msg). Accept and ignore msg.
-    DiagnosticOrigin(const wxChar *_file, int _line, const FnChar_t *_func, const wxChar *_cond, const wxChar *)
-        : srcfile(_file)
-        , function(_func)
-        , condition(_cond)
-        , line(_line)
-    {
-    }
+    DiagnosticOrigin(const char *_file, int _line, const char *_func, const char *_cond = nullptr)
+        : srcfile(fromUTF8(_file ? _file : "")), function(_func ? _func : ""), condition(_cond ? fromUTF8(_cond) : wxString()), line(_line) {}
+    DiagnosticOrigin(const char *_file, int _line, const char *_func, const char *_cond, const char * /*msg*/)
+        : srcfile(fromUTF8(_file ? _file : "")), function(_func ? _func : ""), condition(_cond ? fromUTF8(_cond) : wxString()), line(_line) {}
+    DiagnosticOrigin(const wxChar *_file, int _line, const char *_func, const wxChar *_cond = nullptr)
+        : srcfile(_file ? wxString(_file) : wxString()), function(_func ? _func : ""), condition(_cond ? wxString(_cond) : wxString()), line(_line) {}
+    DiagnosticOrigin(const wxChar *_file, int _line, const char *_func, const wxChar *_cond, const wxChar * /*msg*/)
+        : srcfile(_file ? wxString(_file) : wxString()), function(_func ? _func : ""), condition(_cond ? wxString(_cond) : wxString()), line(_line) {}
 
     wxString ToString(const wxChar *msg = NULL) const;
 };

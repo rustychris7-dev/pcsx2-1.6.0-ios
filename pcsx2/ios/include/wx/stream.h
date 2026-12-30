@@ -1,10 +1,11 @@
-﻿/*  PCSX2 iOS headless shim: wx/stream.h */
+/*  PCSX2 iOS headless shim: wx/stream.h */
 #pragma once
 #include <wx/defs.h>
 #include <wx/string.h>
 #include <cstddef>
 #include <cstdint>
 
+enum wxStreamError { wxSTREAM_NO_ERROR=0, wxSTREAM_EOF=1, wxSTREAM_WRITE_ERROR_=2 };
 class wxStreamBase {
 public:
     virtual ~wxStreamBase() = default;

@@ -38,6 +38,7 @@ public:
 
     wxFile() : m_fd(-1) {}
     wxFile(const wxString& filename, OpenMode mode = read) : m_fd(-1) { Open(filename, mode); }
+    wxFile(const char* filename, OpenMode mode = read) : m_fd(-1) { Open(wxString(filename), mode); }
     ~wxFile() { Close(); }
 
     wxFile(const wxFile&) = delete;
@@ -106,7 +107,7 @@ public:
     bool IsOk() const { return IsOpened(); }
     size_t LastRead() const { return 0; }
     bool ReadAll(void* buffer, size_t count) { return Read(buffer, count) == (ssize_t)count; }
-    wxFileOffset Seek(wxFileOffset ofs, wxSeekMode mode) { return Seek((off_t)ofs, (int)mode) ? Tell() : (wxFileOffset)-1; }
+    wxFileOffset Seek(wxFileOffset ofs, wxSeekMode mode = (wxSeekMode)wxFromStart) { return ::lseek(m_fd, (off_t)ofs, (int)mode) != (off_t)-1 ? Tell() : (wxFileOffset)-1; }
     wxFileOffset Length() { struct stat st; return (m_fd>=0 && ::fstat(m_fd,&st)==0)?st.st_size:0; }
 
     static bool Exists(const wxString& filename)

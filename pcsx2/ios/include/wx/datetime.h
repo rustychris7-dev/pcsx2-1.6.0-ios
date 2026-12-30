@@ -45,6 +45,17 @@ public:
     static wxDateTime Now() { wxDateTime d; d.m_t = std::time(nullptr); return d; }
     static wxDateTime UNow() { return Now(); }
     static wxDateTime Today() { return Now(); }
+    static wxDateTime GetTimeNow() { return Now(); }
+    wxDateTime& SetToGMT(bool = false) { return *this; }
+    int GetYear(int = 0) const { return 0; }
+    unsigned short GetMonth(int = 0) const { return 0; }
+    unsigned short GetDay(int = 0) const { return 0; }
+    unsigned short GetHour(int = 0) const { return 0; }
+    unsigned short GetMinute(int = 0) const { return 0; }
+    unsigned short GetSecond(int = 0) const { return 0; }
+    static wxDateTime UNow() { return Now(); }
+    wxDateTime ToGMT(bool = false) const { return *this; }
+    static void SetTimeZone(int){}
     bool IsValid() const { return m_t != 0; }
     wxString Format(const wxString& = wxString()) const { return wxString(); }
     wxString FormatISODate() const { return wxString(); }
@@ -72,4 +83,5 @@ public:
     bool operator!=(const wxDateTime& o) const { return !(*this == o); }
 };
 
+enum wxDateTime_tz { Local=0, GMT0=0, GMT9=9, UTC=0 };
 class wxDateSpan { public: wxDateSpan(int=0,int=0,int=0,int=0){} };

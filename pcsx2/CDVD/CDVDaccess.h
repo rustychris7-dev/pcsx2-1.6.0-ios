@@ -16,6 +16,12 @@
 #pragma once
 
 #include "Plugins.h"
+#ifndef CDVDdefs
+#define CDVDdefs
+#endif
+#ifndef BUILTIN_CDVD_PLUGIN
+#define BUILTIN_CDVD_PLUGIN
+#endif
 #include "PS2Edefs.h"
 
 enum class CDVD_SourceType : uint8_t

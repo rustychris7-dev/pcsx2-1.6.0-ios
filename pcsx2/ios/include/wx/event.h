@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/event.h */
+/*  PCSX2 iOS headless shim: wx/event.h */
 #pragma once
 #include <wx/defs.h>
 #include <wx/string.h>
@@ -46,12 +46,12 @@ class wxActivateEvent : public wxEvent { public: bool GetActive() const { return
 class wxMoveEvent : public wxEvent { public: wxEvent* Clone() const override { return new wxMoveEvent(*this);} };
 class wxPaintEvent : public wxEvent { public: wxEvent* Clone() const override { return new wxPaintEvent(*this);} };
 
-class pxActionEvent : public wxEvent { public: wxEvent* Clone() const override { return new pxActionEvent(*this);} };
-class BaseMessageBoxEvent : public wxEvent { public: wxEvent* Clone() const override { return new BaseMessageBoxEvent(*this);} };
-class pxExceptionEvent : public wxEvent { public: wxEvent* Clone() const override { return new pxExceptionEvent(*this);} };
-class pxMessageBoxEvent : public BaseMessageBoxEvent { public: wxEvent* Clone() const override { return new pxMessageBoxEvent(*this);} };
-class pxAssertionEvent : public wxEvent { public: wxEvent* Clone() const override { return new pxAssertionEvent(*this);} };
-class CoreThreadStatusEvent : public wxEvent { public: wxEvent* Clone() const override { return new CoreThreadStatusEvent(*this);} };
-class pxPingEvent : public wxEvent { public: wxEvent* Clone() const override { return new pxPingEvent(*this);} };
-class pxRpcEvent : public wxEvent { public: wxEvent* Clone() const override { return new pxRpcEvent(*this);} };
-class SysExecEvent : public wxEvent { public: wxEvent* Clone() const override { return new SysExecEvent(*this);} };
+
+
+
+
+
+
+
+
+
