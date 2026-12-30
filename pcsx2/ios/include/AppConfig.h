@@ -12,7 +12,6 @@ enum LimiterModeType : int {
 };
 
 struct Pcsx2Config_Ios : public Pcsx2Config {
-extern std::unique_ptr<Pcsx2Config> g_Conf;
     struct CurrentGameArgs_t { wxString section; bool empty() const { return section.IsEmpty(); } bool DisableSpeedhacks = false; const char* c_str() const { return section.c_str(); } operator wxString() const { return section; } } CurrentGameArgs;
     struct Folders_t { wxDirName Logs; wxDirName Savestates; wxDirName MemoryCards; wxDirName Cheats; wxDirName CheatsWS; wxDirName Bios; } Folders;
     struct FramerateOptions { bool SkipOnLimit=false; bool SkipOnTurbo=false; double NominalScalar=1.0; double SlomoScalar=0.5; double TurboScalar=2.0; } Framerate;
@@ -48,6 +47,7 @@ inline LimiterModeType g_LimiterMode = Limit_Nominal;
 enum { FMV_AspectRatio_Switch_Off = 0 };
 #endif
 
+extern std::unique_ptr<Pcsx2Config> g_Conf;
 struct AppConfigStub {
     struct GSWindowOptions { bool CloseOnEsc = false; bool IsToggleFullscreenOnDoubleClick() const { return false; } bool IsToggleAspectRatioSwitch() const { return false; } bool IsFullscreen() const { return false; } int AspectRatio = 0; int WindowPosX = 0; int WindowPosY = 0; int WindowSizeW = 0; int WindowSizeH = 0; } GSWindow;
     struct FramerateOptions { bool SkipOnLimit = false; bool SkipOnTurbo = false; } Framerate;
