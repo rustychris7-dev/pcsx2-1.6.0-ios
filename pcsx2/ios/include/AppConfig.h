@@ -7,11 +7,11 @@
 enum LimiterModeType : int {
     Limit_Nominal = 0,
     Limit_Turbo,
-extern std::unique_ptr<Pcsx2Config> g_Conf;
     Limit_Slomo,
     Limit_Unlimited,
 };
 
+extern std::unique_ptr<Pcsx2Config> g_Conf;
 struct Pcsx2Config_Ios : public Pcsx2Config {
     struct CurrentGameArgs_t { wxString section; bool empty() const { return section.IsEmpty(); } bool DisableSpeedhacks = false; const char* c_str() const { return section.c_str(); } operator wxString() const { return section; } } CurrentGameArgs;
     struct Folders_t { wxDirName Logs; wxDirName Savestates; wxDirName MemoryCards; wxDirName Cheats; wxDirName CheatsWS; wxDirName Bios; } Folders;
