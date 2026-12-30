@@ -1,3 +1,4 @@
+#include "PageFaultSource.h"
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2010  PCSX2 Dev Team
  *
@@ -105,7 +106,7 @@ static __ri void PageSizeAssertionTest(size_t size)
 // returns FALSE if the mprotect call fails with an ENOMEM.
 // Raises assertions on other types of POSIX errors (since those typically reflect invalid object
 // or memory states).
-static bool _memprotect(void *baseaddr, size_t size, const HostSys::PageProtectionMode &mode)
+static bool _memprotect(void *baseaddr, size_t size, const PageProtectionMode &mode)
 {
     PageSizeAssertionTest(size);
 
@@ -152,7 +153,7 @@ void *HostSys::MmapReservePtr(void *base, size_t size)
     return mmap(base, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 }
 
-bool HostSys::MmapCommitPtr(void *base, size_t size, const HostSys::PageProtectionMode &mode)
+bool HostSys::MmapCommitPtr(void *base, size_t size, const PageProtectionMode &mode)
 {
     // In linux, reserved memory is automatically committed when its permissions are
     // changed to something other than PROT_NONE.  If the user is committing memory
@@ -185,7 +186,7 @@ void HostSys::MmapResetPtr(void *base, size_t size)
     Munmap(base, size);
     void *result = MmapReservePtr(base, size);
 
-    pxAssertRel((uptr)result == (uptr)base, pxsFmt(
+ pxAssert(false);
                                                 "Virtual memory decommit failed: memory at 0x%08X -> 0x%08X could not be remapped.  "
                                                 "This is likely caused by multi-thread memory contention.",
                                                 base, (uptr)base + size));
@@ -196,7 +197,7 @@ void *HostSys::MmapReserve(uptr base, size_t size)
     return MmapReservePtr((void *)base, size);
 }
 
-bool HostSys::MmapCommit(uptr base, size_t size, const HostSys::PageProtectionMode &mode)
+bool HostSys::MmapCommit(uptr base, size_t size, const PageProtectionMode &mode)
 {
     return MmapCommitPtr((void *)base, size, mode);
 }
@@ -222,7 +223,7 @@ void HostSys::Munmap(uptr base, size_t size)
     munmap((void *)base, size);
 }
 
-void HostSys::MemProtect(void *baseaddr, size_t size, const HostSys::PageProtectionMode &mode)
+void HostSys::MemProtect(void *baseaddr, size_t size, const PageProtectionMode &mode)
 {
     if (!_memprotect(baseaddr, size, mode)) {
         throw Exception::OutOfMemory(L"MemProtect")
