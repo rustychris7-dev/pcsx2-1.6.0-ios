@@ -1,4 +1,3 @@
-#include <sys/sysctl.h>
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2014  PCSX2 Dev Team
  *
@@ -21,9 +20,7 @@
 
 #include <sys/types.h>
 #if defined(__APPLE__)
-#include <sys/sysctl.h>
 #else
-#include <sys/sysctl.h> /* stub */
 #endif
 
 #if defined(__APPLE__)
