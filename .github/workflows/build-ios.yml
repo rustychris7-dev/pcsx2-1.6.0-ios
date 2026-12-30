@@ -1,4 +1,4 @@
-name: Build PCSX2iOS IPA
+﻿name: Build PCSX2iOS IPA
 
 on:
 push:
@@ -16,7 +16,7 @@ uses: actions/checkout@v4
 - name: Install build tools
 run: brew install cmake xcodegen || true
 
-- name: Build libpcsx2.a
+- name: Build libpcsx2
 run: |
 set -o pipefail
 mkdir -p build-ios
@@ -37,7 +37,7 @@ zip -r ../PCSX2iOS.ipa Payload
 - name: Extract unique errors on failure
 if: failure()
 run: |
-grep -E "error:" build.log | sort -u > unique_errors.txt || true
+grep -E "error" build.log | sort -u > unique_errors.txt || true
 cat unique_errors.txt
 
 - name: Upload PCSX2iOS.ipa
