@@ -56,4 +56,3 @@ class wxPaintEvent : public wxEvent { public: wxEvent* Clone() const override { 
 
 
 
-#include <wx/gui_stubs.h>
