@@ -7,6 +7,7 @@
 enum LimiterModeType : int {
     Limit_Nominal = 0,
     Limit_Turbo,
+extern std::unique_ptr<Pcsx2Config> g_Conf;
     Limit_Slomo,
     Limit_Unlimited,
 };
@@ -47,7 +48,6 @@ inline LimiterModeType g_LimiterMode = Limit_Nominal;
 enum { FMV_AspectRatio_Switch_Off = 0 };
 #endif
 
-extern std::unique_ptr<Pcsx2Config> g_Conf;
 struct AppConfigStub {
     struct GSWindowOptions { bool CloseOnEsc = false; bool IsToggleFullscreenOnDoubleClick() const { return false; } bool IsToggleAspectRatioSwitch() const { return false; } bool IsFullscreen() const { return false; } int AspectRatio = 0; int WindowPosX = 0; int WindowPosY = 0; int WindowSizeW = 0; int WindowSizeH = 0; } GSWindow;
     struct FramerateOptions { bool SkipOnLimit = false; bool SkipOnTurbo = false; } Framerate;
