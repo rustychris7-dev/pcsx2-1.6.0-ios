@@ -281,15 +281,11 @@ public:
     wxString& operator<<(const wchar_t* s) { return *this += s; }
     wxString& operator<<(char c) { return *this += c; }
 
- void Append(const char* s, size_t n) { if (s && n) m_utf8.append(s, n); }
- void Append(const wxChar* s, size_t n) { if (s && n) m_utf8 += wx_ios_detail::wide_to_utf8(std::wstring(s, n)); }
+ bool FormatV(const wxChar* fmt, va_list args) { if (!fmt) return false; wchar_t wbuf[1024]; vswprintf(wbuf, 1024, fmt, args); *this = wxString(wbuf); return true; }
  static wxString Format(const wxChar* fmt, ...) { va_list a; va_start(a, fmt); wxString r; r.FormatV(fmt, a); va_end(a); return r; }
  static wxString Format(const char* fmt, ...) { va_list a; va_start(a, fmt); char buf[1024]; vsnprintf(buf, sizeof(buf), fmt, a); va_end(a); return wxString(buf); }
- int Printf(const wxChar* fmt, ...) { va_list a; va_start(a, fmt); bool ok = FormatV(fmt, a); va_end(a); return ok ? (int)m_utf8.size() : -1; }
- bool FormatV(const wxChar* fmt, va_list args) { if (!fmt) return false; wchar_t wbuf[1024]; vswprintf(wbuf, 1024, fmt, args); *this = wxString(wbuf); return true; }
+ int Printf(const wxChar* fmt, ...) { va_list a; va_start(a, fmt); bool ok = FormatV(fmt, a); va_end(a); return ok ? (int)length() : -1; }
  int Printf(const char* fmt, ...) { va_list a; va_start(a, fmt); char buf[1024]; vsnprintf(buf, sizeof(buf), fmt, a); va_end(a); *this = wxString(buf); return (int)length(); }
-private:
-    mutable std::wstring m_wideCache;
 
     static wxWCharBuffer FormatVWide(const wxChar* fmt, va_list args)
     {
