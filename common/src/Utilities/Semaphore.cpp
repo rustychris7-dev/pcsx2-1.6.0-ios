@@ -35,8 +35,8 @@ semaphore_wait(m_sema);
 bool Threading::Semaphore::WaitWithoutYield(const wxTimeSpan& timeout) {
 auto ms = timeout.GetMilliseconds();
 mach_timespec_t ts;
-ts.tv_sec = (unsigned int)(ms.GetValue() / 1000);
-ts.tv_nsec = (int)((ms.GetValue() % 1000) * 1000000);
+ts.tv_sec = (unsigned int)(ms / 1000);
+ts.tv_nsec = (int)((ms % 1000) * 1000000);
 return semaphore_timedwait(m_sema, ts) == KERN_SUCCESS;
 }
 void Threading::Semaphore::Wait() {
