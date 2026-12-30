@@ -33,7 +33,7 @@ pxAssertMsg(!wxThread::IsMain(), "Unyielding semaphore wait issued from the main
 semaphore_wait(m_sema);
 }
 bool Threading::Semaphore::WaitWithoutYield(const wxTimeSpan& timeout) {
-wxLongLong ms = timeout.GetMilliseconds();
+auto ms = timeout.GetMilliseconds();
 mach_timespec_t ts;
 ts.tv_sec = (unsigned int)(ms.GetValue() / 1000);
 ts.tv_nsec = (int)((ms.GetValue() % 1000) * 1000000);
