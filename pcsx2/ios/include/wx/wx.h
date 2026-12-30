@@ -16,3 +16,5 @@
 #include <wx/tokenzr.h>
 #include <wx/dir.h>
 #include <wx/window.h>
+
+#include <wx/gui_stubs.h>

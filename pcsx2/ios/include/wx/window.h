@@ -108,3 +108,5 @@ class wxRadioButton : public wxControl { public: using wxControl::wxControl; boo
 class wxFont { public: wxFont()=default; wxFont(int, int, int, int) {} };
 class wxClientDC { public: explicit wxClientDC(wxWindow*) {} };
 class wxTimer { public: void Start(int=-1, bool=false) {} void Stop() {} };
+
+#include <wx/gui_stubs.h>
