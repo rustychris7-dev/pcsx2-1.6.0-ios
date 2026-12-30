@@ -19,7 +19,6 @@ public:
     }
     static void Sleep(unsigned long ms) { usleep(ms * 1000); }
     static void Yield() {}
-    static bool IsMain() { return true; }
 };
 
 class wxMutex {

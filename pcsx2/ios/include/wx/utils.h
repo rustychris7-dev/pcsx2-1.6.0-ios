@@ -1,4 +1,4 @@
-﻿/*  PCSX2 iOS headless shim: wx/utils.h
+/*  PCSX2 iOS headless shim: wx/utils.h
  *  Headless no-op / POSIX-backed utility helpers.
  */
 
@@ -16,11 +16,6 @@ inline bool wxLaunchDefaultBrowser(const wxString&, int = 0)
     return false;
 }
 
-inline wxString wxGetCwd()
-{
-    char buf[PATH_MAX];
-    return ::getcwd(buf, sizeof(buf)) ? wxString(buf) : wxString();
-}
 
 inline bool wxSetWorkingDirectory(const wxString& dir)
 {

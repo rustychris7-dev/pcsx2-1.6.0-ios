@@ -54,7 +54,6 @@ public:
     unsigned short GetHour(int = 0) const { return 0; }
     unsigned short GetMinute(int = 0) const { return 0; }
     unsigned short GetSecond(int = 0) const { return 0; }
-    static wxDateTime UNow() { return Now(); }
     wxDateTime ToGMT(bool = false) const { return *this; }
     static void SetTimeZone(int){}
     bool IsValid() const { return m_t != 0; }

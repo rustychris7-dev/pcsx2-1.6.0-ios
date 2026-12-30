@@ -62,7 +62,7 @@ public:
         wxString s;
         if (!Read(key, &s))
             return false;
-        *val = (s.ToInt() != 0);
+        int iv = 0; *val = (s.ToInt(&iv) && iv != 0);
         return true;
     }
     bool Write(const wxString& key, const wxString& val)
