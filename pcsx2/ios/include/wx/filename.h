@@ -207,7 +207,7 @@ public:
         std::vector<wxString> resolved;
         for (const auto& d : dirs) {
             if (d == wxString("..")) {
-                if (!resolved.empty() && resolved.back() != wxString(".."))
+                if (!resolved.empty() && resolved.back() != "..")
                     resolved.pop_back();
                 else if (!IsAbsolute())
                     resolved.push_back(d);
