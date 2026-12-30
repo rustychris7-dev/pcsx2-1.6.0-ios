@@ -1,3 +1,4 @@
+#include "Config.h"
 /*  PCSX2 iOS stub: AppConfig.h */
 #pragma once
 #include "Config.h"
