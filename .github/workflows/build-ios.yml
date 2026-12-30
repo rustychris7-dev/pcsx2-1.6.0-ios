@@ -71,7 +71,22 @@ jobs:
           sources += sorted(str(p.relative_to(root)) for p in (root / "pcsx2/ios/headless").glob("*.cpp"))
 
           # iOS core syntax-check scope: common/ + pcsx2/ + headless bridge only.
-          sources = [s for s in sources if not s.startswith("plugins/")]
+          def is_gui_source(s):
+              s = s.replace("\\", "/")
+              if s.startswith("plugins/"):
+                  return True
+              if s.startswith("pcsx2/gui/"):
+                  return True
+              gui_utils = {
+                  "common/src/Utilities/CheckedStaticBox.cpp",
+                  "common/src/Utilities/pxCheckBox.cpp",
+                  "common/src/Utilities/pxRadioPanel.cpp",
+                  "common/src/Utilities/pxStaticText.cpp",
+                  "common/src/Utilities/pxWindowTextWriter.cpp",
+              }
+              return s in gui_utils
+
+          sources = [s for s in sources if not is_gui_source(s)]
 
           missing = [s for s in sources if not (root / s).is_file()]
           if missing:
