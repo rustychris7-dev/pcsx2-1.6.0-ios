@@ -284,7 +284,7 @@ public:
     bool Mkdir(int perm = 0777, int flags = 0) const
     {
         wxString path = GetPath();
-        if ((flags & wxPATH_MKDIR_FULL) && !path.IsEmpty() && path != wxString("/")) {
+        if ((flags & wxPATH_MKDIR_FULL) && !path.IsEmpty() && path != "/") {
             wxFileName parent(path);
             if (!parent.DirExists() && !parent.Mkdir(perm, flags))
                 return false;
