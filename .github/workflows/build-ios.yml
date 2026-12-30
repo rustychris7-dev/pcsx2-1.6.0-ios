@@ -52,13 +52,13 @@ jobs:
             -DCMAKE_SYSTEM_NAME=iOS \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_SYSROOT="$SDK_PATH" \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
             -DCMAKE_C_COMPILER=clang \
             -DCMAKE_CXX_COMPILER=clang++ \
-            -DCMAKE_C_FLAGS="-target arm64-apple-ios15.0 -isysroot $SDK_PATH" \
-            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios15.0 -isysroot $SDK_PATH -stdlib=libc++" \
-            -DCMAKE_EXE_LINKER_FLAGS="-target arm64-apple-ios15.0 -fuse-ld=lld -isysroot $SDK_PATH" \
-            -DCMAKE_SHARED_LINKER_FLAGS="-target arm64-apple-ios15.0 -fuse-ld=lld -isysroot $SDK_PATH" 2>&1 | tee ../build.log
+            -DCMAKE_C_FLAGS="-target arm64-apple-ios16.0 -isysroot $SDK_PATH" \
+            -DCMAKE_CXX_FLAGS="-target arm64-apple-ios16.0 -isysroot $SDK_PATH -stdlib=libc++" \
+            -DCMAKE_EXE_LINKER_FLAGS="-target arm64-apple-ios16.0 -fuse-ld=lld -isysroot $SDK_PATH" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-target arm64-apple-ios16.0 -fuse-ld=lld -isysroot $SDK_PATH" 2>&1 | tee ../build.log
 
           ninja -j 4 2>&1 | tee -a ../build.log
 
