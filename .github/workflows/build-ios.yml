@@ -1,138 +1,57 @@
-name: iOS Build
+name: Build PCSX2iOS IPA
 
 on:
-  push:
-    branches: [ main, master, ios ]
-  pull_request:
-  workflow_dispatch:
+push:
+branches: [ main ]
+workflow_dispatch:
 
 jobs:
-  build-ipa:
-    name: Build PCSX2iOS.ipa (macos-14)
-    runs-on: macos-14
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_16.2.app/Contents/Developer
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+build-ipa:
+runs-on: macos-15
+timeout-minutes: 60
+steps:
+- name: Checkout repository
+uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: |
-          set -euo pipefail
-          if [ -d "$DEVELOPER_DIR" ]; then
-            sudo xcode-select -s "$DEVELOPER_DIR"
-          else
-            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          fi
-          xcodebuild -version
-          cmake --version
-          ninja --version || true
+- name: Install build tools
+run: brew install cmake xcodegen || true
 
-      - name: Install build tools
-        run: |
-          set -euo pipefail
-          brew update >/dev/null || true
-          brew install xcodegen ninja || true
+- name: Build libpcsx2.a
+run: |
+set -o pipefail
+mkdir -p build-ios
+cd build-ios
+(cmake .. -DCMAKE_TOOLCHAIN_FILE=../cmake/ios.toolchain.cmake -DPLATFORM=OS64 -G "Unix Makefiles" || cmake .. -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0) 2>&1 | tee ../build.log
+cmake --build . --config Release -j 4 2>&1 | tee -a ../build.log
 
-      - name: Build libpcsx2_core.a (arm64 iPhoneOS)
-        run: |
-          set -euo pipefail
-          cp CMakeLists.ios.txt CMakeLists.txt
-          cmake -S . -B build-ios \
-            -G Ninja \
-            -DCMAKE_SYSTEM_NAME=iOS \
-            -DCMAKE_OSX_SYSROOT=iphoneos \
-            -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
-          cmake --build build-ios --target pcsx2_core --config Release -j 3 2>&1 | tee build-ios/build_core.log
+- name: Build Xcode Project and Package IPA
+run: |
+set -o pipefail
+cd ios-app
+if [ -f project.yml ]; then xcodegen generate 2>&1 | tee -a ../build.log; fi
+xcodebuild -project PCSX2iOS.xcodeproj -scheme PCSX2iOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a ../build.log
+mkdir -p Payload
+cp -r build/Release-iphoneos/PCSX2iOS.app Payload/ 2>/dev/null || find ~/Library/Developer/Xcode/DerivedData -name "PCSX2iOS.app" -exec cp -r {} Payload/ \;
+zip -r ../PCSX2iOS.ipa Payload
 
-      - name: Prepare app link library
-        run: |
-          set -euo pipefail
-          mkdir -p ios-app/build
-          LIB=$(find build-ios -name 'libpcsx2_core.a' | head -n 1)
-          if [ -z "$LIB" ]; then
-            echo "libpcsx2_core.a not found"
-            find build-ios -name '*.a' || true
-            exit 1
-          fi
-          cp "$LIB" ios-app/build/libpcsx2_core.a
-          cp "$LIB" ios-app/build/libpcsx2.a
-          ls -lh ios-app/build/
+- name: Extract unique errors on failure
+if: failure()
+run: |
+grep -E "error:" build.log | sort -u > unique_errors.txt || true
+cat unique_errors.txt
 
-      - name: Generate Xcode project
-        run: |
-          set -euo pipefail
-          cd ios-app
-          xcodegen generate --spec project.yml
+- name: Upload PCSX2iOS.ipa
+if: success()
+uses: actions/upload-artifact@v4
+with:
+name: PCSX2iOS-ipa
+path: PCSX2iOS.ipa
 
-      - name: Build PCSX2iOS.app (unsigned)
-        run: |
-          set -euo pipefail
-          cd ios-app
-          xcodebuild \
-            -project PCSX2iOS.xcodeproj \
-            -scheme PCSX2iOS \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build \
-            2>&1 | tee ../build-ios/build_app.log
-
-      - name: Package unsigned IPA
-        run: |
-          set -euo pipefail
-          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -type d -name 'PCSX2iOS.app' | grep 'Release-iphoneos' | head -n 1)
-          if [ -z "$APP_PATH" ]; then
-            # fallback: local build dir
-            APP_PATH=$(find ios-app -type d -name 'PCSX2iOS.app' | head -n 1)
-          fi
-          if [ -z "$APP_PATH" ]; then
-            echo "PCSX2iOS.app not found"
-            find ~/Library/Developer/Xcode/DerivedData -name '*.app' || true
-            exit 1
-          fi
-          echo "APP_PATH=$APP_PATH"
-          rm -rf Payload PCSX2iOS.ipa
-          mkdir -p Payload
-          cp -R "$APP_PATH" Payload/
-          zip -qry PCSX2iOS.ipa Payload
-          ls -lh PCSX2iOS.ipa
-
-      - name: Extract unique errors (on failure)
-        if: failure()
-        run: |
-          set -euo pipefail
-          touch unique_errors.txt
-          for f in build-ios/build_core.log build-ios/build_app.log; do
-            if [ -f "$f" ]; then
-              grep -E "error:|fatal error:" "$f" || true
-            fi
-          done | sed -E 's#^.*/([^/]+:[0-9]+:[0-9]+:.*)$#\1#' | sort -u > unique_errors.txt || true
-          echo "Unique errors:"
-          wc -l unique_errors.txt || true
-          head -200 unique_errors.txt || true
-
-      - name: Upload IPA
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: PCSX2iOS-ipa
-          path: PCSX2iOS.ipa
-          if-no-files-found: warn
-
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-build-logs
-          path: |
-            build-ios/build_core.log
-            build-ios/build_app.log
-            unique_errors.txt
-          if-no-files-found: warn
+- name: Upload error log on failure
+if: failure()
+uses: actions/upload-artifact@v4
+with:
+name: macos-errors
+path: |
+build.log
+unique_errors.txt
