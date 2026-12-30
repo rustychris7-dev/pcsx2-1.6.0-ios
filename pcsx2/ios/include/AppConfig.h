@@ -1,3 +1,5 @@
+struct Pcsx2Config_Ios;
+extern Pcsx2Config_Ios* g_Conf;
 /*  PCSX2 iOS stub: AppConfig.h */
 #pragma once
 #include "Config.h"
