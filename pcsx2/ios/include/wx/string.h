@@ -262,14 +262,6 @@ public:
     {
         return Find(wxString(ch), start);
     }
-
-    void Append(const wxString& s) { m_utf8 += s.m_utf8; }
-    wxString& operator+=(const wxString& s) { m_utf8 += s.m_utf8; return *this; }
-    wxString& operator+=(const char* s) { m_utf8 += (s ? s : ""); return *this; }
-    wxString& operator+=(const wchar_t* s) { m_utf8 += wx_ios_detail::wide_to_utf8(s); return *this; }
-    wxString& operator+=(char c) { m_utf8 += c; return *this; }
-
-    bool operator==(const wxString& o) const { return m_utf8 == o.m_utf8; }
     bool operator!=(const wxString& o) const { return m_utf8 != o.m_utf8; }
     bool operator<(const wxString& o) const { return m_utf8 < o.m_utf8; }
     bool operator==(const char* o) const { return m_utf8 == (o ? o : ""); }
@@ -362,7 +354,3 @@ public:
 };
 
 inline int wxAtoi(const wxString& s){ return std::atoi(s.c_str()); }
-inline long wxAtol(const wxString& s){ return std::atol(s.c_str()); }
-inline bool wxIsdigit(int c){ return std::isdigit(c)!=0; }
-inline bool wxIsspace(int c){ return std::isspace(c)!=0; }
-inline bool wxIsalnum(int c){ return std::isalnum(c)!=0; }
