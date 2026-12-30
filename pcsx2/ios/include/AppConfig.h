@@ -11,7 +11,8 @@ enum LimiterModeType : int {
     Limit_Unlimited,
 };
 
-extern std::unique_ptr<Pcsx2Config> g_Conf;
+inline Pcsx2Config_Ios g_Conf_instance;
+inline Pcsx2Config_Ios* g_Conf = &g_Conf_instance;
 struct Pcsx2Config_Ios : public Pcsx2Config {
     struct CurrentGameArgs_t { wxString section; bool empty() const { return section.IsEmpty(); } bool DisableSpeedhacks = false; const char* c_str() const { return section.c_str(); } operator wxString() const { return section; } } CurrentGameArgs;
     struct Folders_t { wxDirName Logs; wxDirName Savestates; wxDirName MemoryCards; wxDirName Cheats; wxDirName CheatsWS; wxDirName Bios; } Folders;
@@ -29,8 +30,6 @@ struct Pcsx2Config_Ios : public Pcsx2Config {
     wxString FullpathToBios() const { return BaseFilenames.Bios; }
 };
 
-inline Pcsx2Config_Ios g_Conf_instance;
-inline Pcsx2Config_Ios* g_Conf = &g_Conf_instance;
 
 namespace AppConfig {
     inline bool IsOkApplyPreset(int) { return true; }
