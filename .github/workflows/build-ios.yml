@@ -1,226 +1,138 @@
-name: Build iOS pcsx2_core
+﻿name: iOS Build
 
 on:
   push:
     branches: [ main, master, ios ]
-    paths:
-      - 'AGENTS.md'
-      - 'CMakeLists.ios.txt'
-      - '3rdparty/simde/**'
-      - 'pcsx2/**'
-      - 'common/**'
-      - '.github/workflows/build-ios.yml'
   pull_request:
   workflow_dispatch:
 
 jobs:
-  fast-arm64-syntax-check:
-    name: Fast ARM64 syntax check (ubuntu-latest)
-    runs-on: ubuntu-latest
+  build-ipa:
+    name: Build PCSX2iOS.ipa (macos-latest)
+    runs-on: macos-latest
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.2.app/Contents/Developer
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install CMake, Ninja and ARM64 cross toolchain
+      - name: Select Xcode
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build clang g++-aarch64-linux-gnu
+          set -euo pipefail
+          if [ -d "$DEVELOPER_DIR" ]; then
+            sudo xcode-select -s "$DEVELOPER_DIR"
+          else
+            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          fi
+          xcodebuild -version
+          cmake --version
+          ninja --version || true
 
-      - name: Verify clang ARM64 targets
+      - name: Install build tools
         run: |
-          clang++ --version
-          aarch64-linux-gnu-g++ --version
-          # Verifies clang accepts the exact Apple A12 / iOS 18.0 target flags
-          # without needing an Apple SDK (empty translation unit).
-          echo 'int pcsx2_a12_check() { return 0; }' | \
-            clang++ -x c++ -target aarch64-apple-ios18.0 -mcpu=apple-a12 -fsyntax-only -
+          set -euo pipefail
+          brew update >/dev/null || true
+          brew install xcodegen ninja || true
 
-      - name: Syntax-check every source in CMakeLists.ios.txt
+      - name: Build libpcsx2_core.a (arm64 iPhoneOS)
         run: |
-          python3 - <<'PY'
-          import concurrent.futures
-          import json
-          import os
-          import re
-          import subprocess
-          import sys
-          from pathlib import Path
+          set -euo pipefail
+          cp CMakeLists.ios.txt CMakeLists.txt
+          cmake -S . -B build-ios \
+            -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
+          cmake --build build-ios --target pcsx2_core --config Release -j 3 2>&1 | tee build-ios/build_core.log
 
-          root = Path.cwd()
-          text = (root / "CMakeLists.ios.txt").read_text()
-          tmp = Path(os.environ.get("RUNNER_TEMP", "/tmp"))
+      - name: Prepare app link library
+        run: |
+          set -euo pipefail
+          mkdir -p ios-app/build
+          LIB=$(find build-ios -name 'libpcsx2_core.a' | head -n 1)
+          if [ -z "$LIB" ]; then
+            echo "libpcsx2_core.a not found"
+            find build-ios -name '*.a' || true
+            exit 1
+          fi
+          cp "$LIB" ios-app/build/libpcsx2_core.a
+          cp "$LIB" ios-app/build/libpcsx2.a
+          ls -lh ios-app/build/
 
-          # Mirror pcsx2_ios_add_sources() blocks from CMakeLists.ios.txt.
-          sources = []
-          block_root = None
-          in_block = False
-          for line in text.splitlines():
-              m = re.match(r"^\s*pcsx2_ios_add_sources\((\S+)\s*$", line)
-              if m:
-                  block_root, in_block = m.group(1), True
-                  continue
-              if in_block:
-                  if re.match(r"^\s*\)\s*$", line):
-                      in_block = False
-                      continue
-                  m = re.match(r"^\s*([A-Za-z0-9_./-]+\.(?:cpp|c|S))\s*$", line)
-                  if m:
-                      sources.append(f"{block_root}/{m.group(1)}")
+      - name: Generate Xcode project
+        run: |
+          set -euo pipefail
+          cd ios-app
+          xcodegen generate --spec project.yml
 
-          # Headless shim/bridge sources picked up by file(GLOB) in CMakeLists.ios.txt.
-          sources += sorted(str(p.relative_to(root)) for p in (root / "pcsx2/ios/headless").glob("*.cpp"))
+      - name: Build PCSX2iOS.app (unsigned)
+        run: |
+          set -euo pipefail
+          cd ios-app
+          xcodebuild \
+            -project PCSX2iOS.xcodeproj \
+            -scheme PCSX2iOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build \
+            2>&1 | tee ../build-ios/build_app.log
 
-          # iOS core syntax-check scope: common/ + pcsx2/ + headless bridge only.
-          def is_gui_source(s):
-              s = s.replace("\\", "/")
-              if s.startswith("plugins/"):
-                  return True
-              if s.startswith("pcsx2/gui/"):
-                  return True
-              gui_utils = {
-                  "common/src/Utilities/CheckedStaticBox.cpp",
-                  "common/src/Utilities/pxCheckBox.cpp",
-                  "common/src/Utilities/pxRadioPanel.cpp",
-                  "common/src/Utilities/pxStaticText.cpp",
-                  "common/src/Utilities/pxWindowTextWriter.cpp",
-              }
-              return s in gui_utils
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -type d -name 'PCSX2iOS.app' | grep 'Release-iphoneos' | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            # fallback: local build dir
+            APP_PATH=$(find ios-app -type d -name 'PCSX2iOS.app' | head -n 1)
+          fi
+          if [ -z "$APP_PATH" ]; then
+            echo "PCSX2iOS.app not found"
+            find ~/Library/Developer/Xcode/DerivedData -name '*.app' || true
+            exit 1
+          fi
+          echo "APP_PATH=$APP_PATH"
+          rm -rf Payload PCSX2iOS.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry PCSX2iOS.ipa Payload
+          ls -lh PCSX2iOS.ipa
 
-          sources = [s for s in sources if not is_gui_source(s)]
+      - name: Extract unique errors (on failure)
+        if: failure()
+        run: |
+          set -euo pipefail
+          touch unique_errors.txt
+          for f in build-ios/build_core.log build-ios/build_app.log; do
+            if [ -f "$f" ]; then
+              grep -E "error:|fatal error:" "$f" || true
+            fi
+          done | sed -E 's#^.*/([^/]+:[0-9]+:[0-9]+:.*)$#\1#' | sort -u > unique_errors.txt || true
+          echo "Unique errors:"
+          wc -l unique_errors.txt || true
+          head -200 unique_errors.txt || true
 
-          missing = [s for s in sources if not (root / s).is_file()]
-          if missing:
-              sys.exit("Missing sources listed in CMakeLists.ios.txt: " + ", ".join(missing))
-
-          # Mirror add_compile_definitions() from CMakeLists.ios.txt.
-          defines = []
-          m = re.search(r"add_compile_definitions\((.*?)\n\)", text, re.S)
-          if m:
-              for line in m.group(1).splitlines():
-                  line = line.split("#", 1)[0].strip()
-                  defines.extend(line.split())
-
-          # Mirror target_include_directories() from CMakeLists.ios.txt.
-          gen = tmp / "ios-generated" / "common/include"
-          gen.mkdir(parents=True, exist_ok=True)
-          (gen / "svnrev.h").write_text('#define SVN_REV 0ll\n#define SVN_MODS 0\n#define GIT_REV ""\n')
-
-          includes = [root / "pcsx2/ios/include", root]
-          m = re.search(r"target_include_directories\(pcsx2_core PUBLIC(.*?)\)", text, re.S)
-          if m:
-              for token in re.findall(r'"([^"]+)"', m.group(1)):
-                  if token == "${SIMDE_ROOT}":
-                      includes.append(root / "3rdparty/simde")
-                  elif token == "${PCSX2_IOS_GENERATED_DIR}/common/include":
-                      includes.append(gen)
-                  elif token.startswith("${CMAKE_CURRENT_SOURCE_DIR}/"):
-                      includes.append(root / token[len("${CMAKE_CURRENT_SOURCE_DIR}/"):])
-
-          # Clang VFS overlay remaps the desktop x86emitter headers to the iOS shims,
-          # matching -ivfsoverlay in CMakeLists.ios.txt.
-          overlay = tmp / "ios_headers.vfs.yaml"
-          overlay.write_text(json.dumps({
-              "version": 0,
-              "case-sensitive": False,
-              "roots": [{
-                  "name": str(root / "common/include/x86emitter"),
-                  "type": "directory",
-                  "contents": [
-                      {"name": "x86_intrin.h", "type": "file",
-                       "external-contents": str(root / "pcsx2/ios/include/x86emitter/x86_intrin.h")},
-                      {"name": "tools.h", "type": "file",
-                       "external-contents": str(root / "pcsx2/ios/include/x86emitter/tools.h")}
-                  ]
-              }]
-          }, indent=2))
-
-          # clang cross-compiles for aarch64-linux-gnu using the cross libstdc++/libc
-          # headers from g++-aarch64-linux-gnu; -target aarch64-apple-ios18.0
-          # -mcpu=apple-a12 is validated by the target probe above.
-          # -ferror-limit=0 collects ALL errors from every translation unit.
-          cmd = [
-              "clang++", "-target", "aarch64-linux-gnu", "-mcpu=cortex-a76",
-              "-std=c++17", "-fsyntax-only", "-ferror-limit=0",
-              "-fPIC", "-fno-strict-aliasing", "-fno-builtin-strcmp", "-fno-builtin-memcmp",
-              "-Wno-parentheses", "-Wno-unused-parameter", "-Wno-missing-braces", "-Wno-unused-value", "-Wno-c++11-narrowing",
-              "-include", "simde/x86/sse4.2.h",
-              "-ivfsoverlay", str(overlay),
-          ] + ["-D" + d for d in defines] + ["-I" + str(p) for p in includes]
-
-          error_re = re.compile(
-              r"^(?P<loc>.+?)(?::(?P<line>\d+):(?P<col>\d+))?:\s*(?:fatal\s+)?error:\s*(?P<msg>.*)$"
-          )
-
-          def rel(path_str):
-              try:
-                  return str(Path(path_str).relative_to(root))
-              except ValueError:
-                  return path_str
-
-          def check(src):
-              r = subprocess.run(cmd + [src], cwd=root,
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-              return src, r.returncode, r.stdout
-
-          workers = min(8, os.cpu_count() or 4)
-          failures = []
-          errors_by_msg = {}  # unique error message -> {sources, locations, count}
-          total_errors = 0
-
-          with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-              for src, code, out in pool.map(check, sources):
-                  if code == 0:
-                      continue
-                  failures.append((src, out))
-                  err_lines = []
-                  for raw in out.splitlines():
-                      m = error_re.match(raw.strip())
-                      if not m:
-                          continue
-                      msg = m.group("msg").strip()
-                      loc = rel(m.group("loc"))
-                      where = f"{loc}:{m.group('line')}:{m.group('col')}" if m.group("line") else loc
-                      entry = errors_by_msg.setdefault(
-                          msg, {"sources": set(), "locations": set(), "count": 0})
-                      entry["sources"].add(src)
-                      entry["locations"].add(where)
-                      entry["count"] += 1
-                      total_errors += 1
-                      err_lines.append(raw.strip())
-                  print(f"=== {src} ({len(err_lines)} error(s)) ===")
-                  print("\n".join(err_lines) if err_lines else out.strip()[:4000])
-
-          # Group every unique error: message across all files into one numbered
-          # list: "1. [count] error message -> file:line, ..."
-          ordered = sorted(errors_by_msg.items(),
-                           key=lambda kv: (-len(kv[1]["sources"]), -kv[1]["count"], kv[0]))
-          summary_lines = [
-              f"ARM64 syntax check: {len(sources) - len(failures)}/{len(sources)} files OK; "
-              f"{len(failures)} failed",
-              f"Unique errors: {len(errors_by_msg)} (from {total_errors} diagnostic(s))",
-              "",
-          ]
-          for i, (msg, info) in enumerate(ordered, 1):
-              locs = ", ".join(sorted(info["locations"]))
-              summary_lines.append(
-                  f"{i}. [{len(info['sources'])}] {msg} -> {locs}")
-
-          (root / "unique_errors.txt").write_text("\n".join(summary_lines) + "\n")
-
-          print()
-          print("=" * 78)
-          print("\n".join(summary_lines))
-          print("=" * 78)
-
-          if failures:
-              print(f"{len(failures)} file(s) failed; see unique_errors.txt artifact")
-              sys.exit(1)
-          PY
-
-      - name: Upload deduplicated error list
+      - name: Upload IPA
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unique-errors
-          path: unique_errors.txt
+          name: PCSX2iOS-ipa
+          path: PCSX2iOS.ipa
+          if-no-files-found: warn
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs
+          path: |
+            build-ios/build_core.log
+            build-ios/build_app.log
+            unique_errors.txt
           if-no-files-found: warn

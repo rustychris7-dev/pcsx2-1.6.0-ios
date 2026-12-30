@@ -1,0 +1,54 @@
+name: PCSX2iOS
+options:
+  bundleIdPrefix: com.pcsx2
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: com.pcsx2.ios
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: 5.0
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CLANG_CXX_LIBRARY: libc++
+    ENABLE_BITCODE: NO
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
+    TARGETED_DEVICE_FAMILY: "1,2"
+    IPHONEOS_DEPLOYMENT_TARGET: 18.0
+    SUPPORTS_MACCATALYST: NO
+    HEADER_SEARCH_PATHS:
+      - $(PROJECT_DIR)/../pcsx2/ios/bridge
+      - $(PROJECT_DIR)/../pcsx2/ios/include
+    LIBRARY_SEARCH_PATHS:
+      - $(PROJECT_DIR)/build
+    SWIFT_OBJC_BRIDGING_HEADER: $(PROJECT_DIR)/PCSX2iOS/PCSX2iOS-Bridging-Header.h
+targets:
+  PCSX2iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: PCSX2iOS
+    resources:
+      - path: PCSX2iOS/Resources
+    settings:
+      base:
+        INFOPLIST_FILE: PCSX2iOS/Info.plist
+        PRODUCT_NAME: PCSX2iOS
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - $(PROJECT_DIR)/build/libpcsx2_core.a
+          - -lc++
+          - -ObjC
+    scheme:
+      gatherCoverageData: false
+      shared: true
+    dependencies:
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: GameController.framework
+      - sdk: UIKit.framework
+      - sdk: Foundation.framework
+      - sdk: QuartzCore.framework
