@@ -64,4 +64,3 @@ namespace PathDefs { inline wxString Base() { return wxString(); } }
 extern "C" void CALLBACK PADsetSlot(u8 port, u8 slot);
 extern "C" s32 CALLBACK GSopen2(void* pDsp, u32 flags);
 extern "C" void CALLBACK GSsetVsync(int enabled);
-extern "C" void CALLBACK GSsetGameCRC(u32 crc, u32 options);
