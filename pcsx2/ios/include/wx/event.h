@@ -1,3 +1,5 @@
+#pragma once
+#include <wx/string.h>
 /*  PCSX2 iOS headless shim: wx/event.h */
 #pragma once
 #include <wx/defs.h>
