@@ -1,4 +1,4 @@
-﻿name: Build PCSX2iOS IPA
+name: Build PCSX2iOS IPA
 
 on:
 push:
