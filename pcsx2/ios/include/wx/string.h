@@ -287,7 +287,7 @@ public:
  static wxString Format(const char* fmt, ...) { va_list a; va_start(a, fmt); char buf[1024]; vsnprintf(buf, sizeof(buf), fmt, a); va_end(a); return wxString(buf); }
  int Printf(const wxChar* fmt, ...) { va_list a; va_start(a, fmt); bool ok = FormatV(fmt, a); va_end(a); return ok ? (int)m_utf8.size() : -1; }
  int Printf(const char* fmt, ...) { va_list a; va_start(a, fmt); char buf[1024]; vsnprintf(buf, sizeof(buf), fmt, a); va_end(a); m_utf8 = buf; return (int)m_utf8.size(); }
- bool FormatV(const wxChar* fmt, va_list args) { if (!fmt) return false; wchar_t wbuf[1024]; vswprintf(wbuf, 1024, fmt, args); std::string s; for (size_t i = 0; wbuf[i]; ++i) s.push_back(static_cast<char>(wbuf[i] & 0x7F)); m_utf8 = s; return true; }
+ bool FormatV(const wxChar* fmt, va_list args) { if (!fmt) return false; wchar_t wbuf[1024]; vswprintf(wbuf, 1024, fmt, args); m_utf8 = wbuf; return true; }
 private:
     mutable std::wstring m_wideCache;
 
