@@ -27,7 +27,7 @@
 
 #undef wxUSE_GUI
 #define wxUSE_GUI 0
-#if wxUSE_GUI
+#if 0
 
 #include "Dependencies.h"
 #include <memory>
