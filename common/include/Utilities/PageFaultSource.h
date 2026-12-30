@@ -54,7 +54,7 @@ public:
 
     virtual void DispatchEvent(const PageFaultInfo &evtinfo)
     {
- pxFailRel(wxString::FromAscii("Don't call me, damnit. Use DispatchException instead."));
+ pxAssert(false);
     }
 
     virtual void OnPageFaultEvent(const PageFaultInfo &evtinfo, bool &handled) {}
