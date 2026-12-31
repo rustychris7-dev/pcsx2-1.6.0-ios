@@ -1,4 +1,6 @@
 #pragma once
+#include "Plugins.h"
+#pragma once
 #include "Utilities/Exceptions.h"
 #pragma once
 #include "System.h"
@@ -44,7 +46,6 @@ namespace Exception
 
 	// thrown when the savestate being loaded isn't supported.
 	//
-class SaveStateLoadError : public Exception::BadStream { DEFINE_EXCEPTION_COPYTORS( SaveStateLoadError, Exception::BadStream ) };
 	class UnsupportedStateVersion : public SaveStateLoadError
 	{
 		DEFINE_EXCEPTION_COPYTORS( UnsupportedStateVersion, SaveStateLoadError )
