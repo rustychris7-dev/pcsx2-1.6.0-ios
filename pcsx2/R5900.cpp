@@ -703,7 +703,7 @@ void __fastcall eeloadHook()
 		}
 	}
 
-	if (!g_GameStarted && (disctype == 2 || disctype == 1) && elfname == discelf)
+	if (!g_GameStarted && (disctype == 2 || disctype == 1) && elfname == std::string((const char*)discelf.mb_str()))
 		g_GameLoading = true;
 }
 
