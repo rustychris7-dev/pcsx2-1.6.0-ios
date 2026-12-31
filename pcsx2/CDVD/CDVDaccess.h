@@ -6,9 +6,9 @@
 typedef s32 (CALLBACK* _CDVDopen)(const char* pTitleFilename);
 typedef s32 (CALLBACK* _CDVDreadTrack)(u32 lsn, int mode);
 typedef u8* (CALLBACK* _CDVDgetBuffer)(void);
-typedef s32 (CALLBACK* _CDVDreadSubQ)(u32 lsn, void* subq);
-typedef s32 (CALLBACK* _CDVDgetTN)(void* Buffer);
-typedef s32 (CALLBACK* _CDVDgetTD)(u8 Track, void* Buffer);
+typedef s32 (CALLBACK* _CDVDreadSubQ)(u32 lsn, struct cdvdSubQ* subq);
+typedef s32 (CALLBACK* _CDVDgetTN)(struct cdvdTN* Buffer);
+typedef s32 (CALLBACK* _CDVDgetTD)(u8 Track, struct cdvdTD* Buffer);
 typedef s32 (CALLBACK* _CDVDgetTOC)(void* toc);
 typedef s32 (CALLBACK* _CDVDgetDiskType)(void);
 typedef s32 (CALLBACK* _CDVDgetTrayStatus)(void);
