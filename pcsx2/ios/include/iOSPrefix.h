@@ -7,3 +7,6 @@
 #include "Utilities/Dependencies.h"
 #include <wx/string.h>
 #include <wx/filename.h>
+
+#include "simde/x86/sse4.2.h"
+
