@@ -1,4 +1,7 @@
 #pragma once
+typedef int wxWindowID;
+class wxStatusBar;
+#pragma once
 #include <wx/string.h>
 #include <wx/event.h>
 
