@@ -1,4 +1,6 @@
 #pragma once
+#include "Utilities/Exceptions.h"
+#pragma once
 #include "System.h"
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2010  PCSX2 Dev Team
@@ -42,6 +44,7 @@ namespace Exception
 
 	// thrown when the savestate being loaded isn't supported.
 	//
+class SaveStateLoadError : public Exception::BadStream { DEFINE_EXCEPTION_COPYTORS( SaveStateLoadError, Exception::BadStream ) };
 	class UnsupportedStateVersion : public SaveStateLoadError
 	{
 		DEFINE_EXCEPTION_COPYTORS( UnsupportedStateVersion, SaveStateLoadError )
