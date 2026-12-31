@@ -1,15 +1,4 @@
-#pragma once
-enum PluginsEnum_t
-{
-PluginId_GS = 0,
-PluginId_PAD,
-PluginId_SPU2,
-PluginId_CDVD,
-PluginId_USB,
-PluginId_FW,
-PluginId_DEV9,
-PluginId_Count
-};
+#include "AppConfig.h"
 #pragma once
 #include "PS2Etypes.h"
 #pragma once
