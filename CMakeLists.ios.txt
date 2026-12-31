@@ -1,4 +1,3 @@
-add_compile_options(-include ${CMAKE_SOURCE_DIR}/pcsx2/ios/include/iOSPrefix.h)
 include_directories(${CMAKE_SOURCE_DIR}/3rdparty/simde)
 add_compile_options(-include ${CMAKE_SOURCE_DIR}/pcsx2/ios/include/iOSPrefix.h)
 # -------------------------------------------------------------------------------

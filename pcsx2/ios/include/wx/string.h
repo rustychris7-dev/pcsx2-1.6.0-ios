@@ -1,3 +1,4 @@
+#include "../iOSPrefix.h"
 /*  PCSX2 iOS headless shim: wx/string.h
  *  Minimal std::string-backed replacement for the wxString API used by
  *  PCSX2 1.6.0 core/Utilities headers. No wxWidgets dependency.
@@ -376,3 +377,4 @@ inline int wxAtoi(const wxString& s){ return std::atoi(s.c_str()); }
 #include <wx/gui_stubs.h>
 
 inline bool operator!=(const wxString& a, const wxString& b) { return !(a == b); }
+
