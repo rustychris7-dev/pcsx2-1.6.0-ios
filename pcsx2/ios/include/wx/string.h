@@ -108,6 +108,7 @@ class wxString
 
 public:
  wxString operator()(size_t pos, size_t len) const { return pos >= m_utf8.size() ? wxString() : wxString(m_utf8.substr(pos, len)); }
+ static wxString From8BitData(const char* s, size_t len = std::string::npos) { return !s ? wxString() : (len == std::string::npos ? wxString(s) : wxString(std::string(s, len))); }
  size_t Count() const { return length(); }
  int Last(char ch) const { size_t p = m_utf8.find_last_of(ch); return p == std::string::npos ? -1 : (int)p; }
  char& operator[](int i) { return m_utf8[(size_t)i]; }
