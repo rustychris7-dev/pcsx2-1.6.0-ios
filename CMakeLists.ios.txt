@@ -132,7 +132,7 @@ endif()
 
 # Force-including the SIMDE x86 umbrella header exposes __m128/_mm_* aliases
 # via NEON on arm64, provided SIMDE_ENABLE_NATIVE_ALIASES is set above.
-set(PCSX2_IOS_SIMD_UMBRELLA "simde/x86/sse4.2.h" CACHE STRING
+set(PCSX2_IOS_SIMD_UMBRELLA "${SIMDE_ROOT}/simde/x86/sse4.2.h" CACHE STRING
     "SIMDE header force-included into every translation unit")
 add_compile_options(-include "${PCSX2_IOS_SIMD_UMBRELLA}")
 
@@ -464,6 +464,7 @@ endif()
 list(LENGTH PCSX2_CORE_SOURCES PCSX2_CORE_SOURCES_COUNT)
 message(STATUS "pcsx2_core: arm64 iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, "
     "-mcpu=${PCSX2_IOS_CPU}, interpreter-only, headless (${PCSX2_CORE_SOURCES_COUNT} sources)")
+
 
 
 
