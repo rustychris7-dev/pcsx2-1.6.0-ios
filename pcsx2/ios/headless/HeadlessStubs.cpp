@@ -1,3 +1,4 @@
+void CALLBACK GSsetSettingsDir(const char*) {}
 /*  PCSX2 iOS headless shim definitions
  *  Provides the small set of globals declared by the wx/x86 replacement headers.
  */
@@ -57,8 +58,5 @@ s32  CALLBACK SPU2open(void*) { return 0; }
 void CALLBACK SPU2close() {}
 }
 
-extern "C" void CALLBACK GSsetSettingsDir(const char*) {}
-extern "C" void CALLBACK GSsetBaseMem(void*) {}
-extern "C" void CALLBACK GSsetGameCRC(u32, int) {}
 extern "C" void CALLBACK GSsetFrameSkip(int) {}
 extern "C" void CALLBACK GSsetExclusive(int) {}
