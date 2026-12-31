@@ -1,3 +1,5 @@
+#pragma once
+#include "Exceptions.h"
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2010  PCSX2 Dev Team
  *
