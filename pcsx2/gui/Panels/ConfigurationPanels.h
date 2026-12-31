@@ -25,7 +25,7 @@
 #include <wx/dnd.h>
 #include <memory>
 
-#include "AppCommon.h"
+#include "../AppCommon.h"
 #include "ApplyState.h"
 
 
@@ -588,4 +588,5 @@ namespace Panels
 		friend class EnumThread;
 	};
 }
+
 
