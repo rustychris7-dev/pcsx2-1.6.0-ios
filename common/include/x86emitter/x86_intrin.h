@@ -1,3 +1,5 @@
+#pragma once
+#if defined(__x86_64__) || defined(__i386__)
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2016  PCSX2 Dev Team
  *
@@ -89,4 +91,10 @@ static unsigned int _rotl(unsigned int x, int s)
 // Not correctly defined in GCC4.8 and below ! (dunno for VS)
 #ifndef _MM_MK_INSERTPS_NDX
 #define _MM_MK_INSERTPS_NDX(srcField, dstField, zeroMask) (((srcField) << 6) | ((dstField) << 4) | (zeroMask))
+#endif
+
+#else
+#include <cstdint>
+static inline void __cpuid(int info[4], int) { info[0]=info[1]=info[2]=info[3]=0; }
+static inline void __cpuidex(int info[4], int, int) { info[0]=info[1]=info[2]=info[3]=0; }
 #endif
