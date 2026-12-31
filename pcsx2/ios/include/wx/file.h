@@ -34,7 +34,6 @@ enum wxFileKind { wxFILE_KIND_UNKNOWN, wxFILE_KIND_DISK, wxFILE_KIND_TERMINAL };
 class wxFile
 {
 public:
- wxFile(const wxString& path, const wchar_t* mode) { Open(path, (mode && mode[0] == L'w') ? write : read); }
     enum OpenMode { read, write, read_write, append, write_append, write_excl };
 
     wxFile() : m_fd(-1) {}
@@ -150,7 +149,6 @@ class wxTempFile
     int m_fd;
 
 public:
- wxFile(const wxString& path, const wchar_t* mode) { Open(path, (mode && mode[0] == L'w') ? write : read); }
     explicit wxTempFile(const wxString& name) : m_target(name), m_fd(-1) { Open(name); }
     ~wxTempFile() { Discard(); }
 
