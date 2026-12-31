@@ -1,3 +1,4 @@
+#include <unistd.h>
 /*  PCSX2 iOS headless shim: wx/filename.h
  *  POSIX-backed subset of wxFileName sufficient for headless PCSX2 core.
  */
@@ -64,6 +65,7 @@ class wxFileName
 
 public:
  wxFileName(const wxString& fullpath, int) : wxFileName(fullpath) {}
+ static bool Rmdir(const wxString& dir, int = 0) { return rmdir((const char*)dir.mb_str()) == 0; }
     wxFileName() = default;
     wxFileName(const wxString& fullpath) { Assign(fullpath); }
     wxFileName(const wxString& path, const wxString& name) { Assign(path, name); }
