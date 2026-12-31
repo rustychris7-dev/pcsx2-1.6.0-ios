@@ -483,4 +483,6 @@ pcsx2_core
 "-framework Foundation"
 "-framework CoreGraphics"
 "-framework QuartzCore"
+ "-framework UniformTypeIdentifiers"
 )
+
