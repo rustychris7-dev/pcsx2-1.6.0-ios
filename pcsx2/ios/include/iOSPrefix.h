@@ -11,3 +11,7 @@
 #include "../../../3rdparty/simde/simde/x86/sse4.2.h"
 
 
+
+#include "Utilities/FixedPoint.h"
+#include "Utilities/General.h"
+#include "Utilities/Path.h"
