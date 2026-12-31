@@ -66,7 +66,7 @@ jobs:
           APP_BIN=$(find build-ios -type f -perm -111 ! -name "*.sh" ! -name "*.cmake" | head -n 1)
           if [ -n "$APP_BIN" ]; then
             cp "$APP_BIN" Payload/PCSX2iOS.app/PCSX2iOS
-            cp ios-app/Info.plist Payload/PCSX2iOS.app/Info.plist 2>/dev/null || true
+            cp ios-app/PCSX2iOS/Info.plist Payload/PCSX2iOS.app/Info.plist
             ldid -S Payload/PCSX2iOS.app/PCSX2iOS
             zip -r PCSX2iOS.ipa Payload
           else
@@ -95,6 +95,7 @@ jobs:
           path: |
             build.log
             unique_errors.txt
+
 
 
 
