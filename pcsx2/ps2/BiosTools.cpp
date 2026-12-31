@@ -300,7 +300,7 @@ void LoadBIOS()
 		LoadExtraRom( L"erom", eeMem->EROM );
 
 		if (g_Conf->CurrentIRX.Length() > 3)
-			LoadIrx(g_Conf->CurrentIRX, &eeMem->ROM[0x3C0000]);
+			LoadIrx(g_Conf->CurrentIRX.id, &eeMem->ROM[0x3C0000]);
 
 		CurrentBiosInformation = NULL;
 		for (size_t i = 0; i < sizeof(biosVersions)/sizeof(biosVersions[0]); i++)
