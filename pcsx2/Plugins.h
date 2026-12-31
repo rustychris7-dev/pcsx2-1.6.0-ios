@@ -1,4 +1,15 @@
-#include "../pcsx2/gui/Panels/ConfigurationPanels.h"
+#pragma once
+enum PluginsEnum_t
+{
+PluginId_GS = 0,
+PluginId_PAD,
+PluginId_SPU2,
+PluginId_CDVD,
+PluginId_USB,
+PluginId_FW,
+PluginId_DEV9,
+PluginId_Count
+};
 #pragma once
 #include "PS2Etypes.h"
 #pragma once
@@ -444,6 +455,7 @@ extern "C" const PS2E_LibraryAPI* FileMcd_InitAPI( const PS2E_EmulatorInfo* emui
 // Per ChickenLiver, this is being used to pass the GS plugins window handle to the Pad plugins.
 // So a rename to pDisplay is in the works, but it will not, in fact, be removed.
 extern uptr pDsp[2];
+
 
 
 
