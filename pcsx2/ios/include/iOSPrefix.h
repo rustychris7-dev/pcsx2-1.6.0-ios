@@ -23,21 +23,3 @@ bool operator==(const Fixed100& o) const { return Raw == o.Raw; }
 bool operator!=(const Fixed100& o) const { return Raw != o.Raw; }
 };
 #endif
-
-#ifndef PCSX2_IOS_WXDIRNAME_DEFINED
-#define PCSX2_IOS_WXDIRNAME_DEFINED
-class wxDirName {
-public:
-wxString m_path;
-wxDirName() {}
-wxDirName(const wxString& path) : m_path(path) {}
-wxDirName(const char* path) : m_path(path) {}
-wxString ToString() const { return m_path; }
-wxFileName Combine(const wxFileName& right) const { return right; }
-wxDirName Combine(const wxDirName& right) const { return right; }
-bool Exists() const { return true; }
-bool Mkdir() const { return true; }
-bool operator==(const wxDirName& o) const { return m_path == o.m_path; }
-bool operator!=(const wxDirName& o) const { return m_path != o.m_path; }
-};
-#endif
