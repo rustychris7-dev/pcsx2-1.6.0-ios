@@ -470,3 +470,17 @@ message(STATUS "pcsx2_core: arm64 iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, "
 
 
 
+
+# iOS App Executable linking pcsx2_core and the C/ObjC++ bridge
+add_executable(PCSX2iOS
+${CMAKE_SOURCE_DIR}/pcsx2/ios/bridge/pcsx2_ios_bridge.cpp
+${CMAKE_SOURCE_DIR}/pcsx2/ios/bridge/main.mm
+)
+target_include_directories(PCSX2iOS PRIVATE ${CMAKE_SOURCE_DIR}/pcsx2/ios/bridge)
+target_link_libraries(PCSX2iOS PRIVATE
+pcsx2_core
+"-framework UIKit"
+"-framework Foundation"
+"-framework CoreGraphics"
+"-framework QuartzCore"
+)
