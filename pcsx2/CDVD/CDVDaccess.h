@@ -1,6 +1,23 @@
-#include "PluginCallbacks.h"
-#include "PS2Edefs.h"
-#include "Plugins.h"
+#pragma once
+#include "PS2Etypes.h"
+#ifndef CALLBACK
+#define CALLBACK
+#endif
+typedef s32 (CALLBACK* _CDVDopen)(const char* pTitleFilename);
+typedef s32 (CALLBACK* _CDVDreadTrack)(u32 lsn, int mode);
+typedef u8* (CALLBACK* _CDVDgetBuffer)(void);
+typedef s32 (CALLBACK* _CDVDreadSubQ)(u32 lsn, void* subq);
+typedef s32 (CALLBACK* _CDVDgetTN)(void* Buffer);
+typedef s32 (CALLBACK* _CDVDgetTD)(u8 Track, void* Buffer);
+typedef s32 (CALLBACK* _CDVDgetTOC)(void* toc);
+typedef s32 (CALLBACK* _CDVDgetDiskType)(void);
+typedef s32 (CALLBACK* _CDVDgetTrayStatus)(void);
+typedef s32 (CALLBACK* _CDVDctrlTrayOpen)(void);
+typedef s32 (CALLBACK* _CDVDctrlTrayClose)(void);
+typedef void (CALLBACK* _CDVDnewDiskCB)(void (*callback)(void));
+typedef s32 (CALLBACK* _CDVDreadSector)(u8* buffer, u32 lsn, int mode);
+typedef s32 (CALLBACK* _CDVDgetBuffer2)(u8* buffer);
+typedef s32 (CALLBACK* _CDVDgetDualInfo)(s32* dualType, u32* layer1Start);
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2010  PCSX2 Dev Team
  *
@@ -18,14 +35,12 @@
 
 #pragma once
 
-#include "Plugins.h"
 #ifndef CDVDdefs
 #define CDVDdefs
 #endif
 #ifndef BUILTIN_CDVD_PLUGIN
 #define BUILTIN_CDVD_PLUGIN
 #endif
-#include "PS2Edefs.h"
 
 enum class CDVD_SourceType : uint8_t
 {
