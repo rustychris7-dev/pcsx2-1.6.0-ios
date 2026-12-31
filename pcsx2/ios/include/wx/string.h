@@ -107,6 +107,7 @@ class wxString
     std::string m_utf8;
 
 public:
+ wxString operator()(size_t pos, size_t len) const { return pos >= m_utf8.size() ? wxString() : wxString(m_utf8.substr(pos, len)); }
  size_t Count() const { return length(); }
  int Last(char ch) const { size_t p = m_utf8.find_last_of(ch); return p == std::string::npos ? -1 : (int)p; }
  char& operator[](int i) { return m_utf8[(size_t)i]; }
@@ -372,3 +373,5 @@ public:
 inline int wxAtoi(const wxString& s){ return std::atoi(s.c_str()); }
 
 #include <wx/gui_stubs.h>
+
+inline bool operator!=(const wxString& a, const wxString& b) { return !(a == b); }
