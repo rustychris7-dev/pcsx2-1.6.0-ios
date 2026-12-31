@@ -20,12 +20,12 @@ uint32_t g_fb_w = 640;
 uint32_t g_fb_h = 480;
 }
 
-extern \"C\" {
+extern "C" {
 
 int pcsx2_ios_init(const char* bios_dir, const char* settings_dir) {
     std::lock_guard<std::mutex> lock(g_mu);
-    g_bios_dir = bios_dir ? bios_dir : \"\";
-    g_settings_dir = settings_dir ? settings_dir : \"\";
+    g_bios_dir = bios_dir ? bios_dir : "";
+    g_settings_dir = settings_dir ? settings_dir : "";
     g_fb.assign(g_fb_w * g_fb_h * 4, 0);
     // Minimal bring-up placeholder: real PCSX2 subsystem init is wired incrementally.
     // The bridge exists to provide a stable C ABI for the iOS host app and static linking.
@@ -36,7 +36,7 @@ int pcsx2_ios_init(const char* bios_dir, const char* settings_dir) {
 int pcsx2_ios_boot_iso(const char* iso_path) {
     std::lock_guard<std::mutex> lock(g_mu);
     if (!g_initialized.load()) return -1;
-    g_iso_path = iso_path ? iso_path : \"\";
+    g_iso_path = iso_path ? iso_path : "";
     if (g_iso_path.empty()) return -2;
     // Placeholder: store ISO path; core boot wiring is added with full host integration.
     g_running = true;
@@ -97,4 +97,4 @@ void pcsx2_ios_shutdown(void) {
     g_fb.clear();
 }
 
-} // extern \"C\"
+} // extern "C"

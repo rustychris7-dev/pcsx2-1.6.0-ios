@@ -60,6 +60,6 @@ void CALLBACK SPU2close() {}
 extern "C" void CALLBACK PADsetSlot(u8, u8) {}
 extern "C" void CALLBACK GSsetSettingsDir(const char*) {}
 extern "C" void CALLBACK GSsetBaseMem(void*) {}
-extern "C" void CALLBACK GSsetGameCRC(u32, u32) {}
+extern "C" void CALLBACK GSsetGameCRC(u32, int) {}
 extern "C" void CALLBACK GSsetFrameSkip(int) {}
 extern "C" void CALLBACK GSsetExclusive(int) {}
