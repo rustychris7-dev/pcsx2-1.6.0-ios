@@ -201,3 +201,5 @@ public:
         }
     }
 };
+
+typedef wxFile wxFFile;

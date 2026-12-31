@@ -58,6 +58,9 @@ class wxCharBuffer
 
 public:
  size_t Count() const { return length(); }
+ int Last(char ch) const { size_t p = find_last_of(ch); return p == std::string::npos ? -1 : (int)p; }
+ char& operator[](int i) { return std::string::operator[]((size_t)i); }
+ const char& operator[](int i) const { return std::string::operator[]((size_t)i); }
     wxCharBuffer() = default;
     wxCharBuffer(const std::string& s) : m_data(s) {}
     wxCharBuffer(const char* s) : m_data(s ? s : "") {}
@@ -75,6 +78,9 @@ class wxWCharBuffer
 
 public:
  size_t Count() const { return length(); }
+ int Last(char ch) const { size_t p = find_last_of(ch); return p == std::string::npos ? -1 : (int)p; }
+ char& operator[](int i) { return std::string::operator[]((size_t)i); }
+ const char& operator[](int i) const { return std::string::operator[]((size_t)i); }
     wxWCharBuffer() = default;
     explicit wxWCharBuffer(const std::wstring& s) : m_data(s) {}
 
@@ -108,6 +114,9 @@ class wxString
 
 public:
  size_t Count() const { return length(); }
+ int Last(char ch) const { size_t p = find_last_of(ch); return p == std::string::npos ? -1 : (int)p; }
+ char& operator[](int i) { return std::string::operator[]((size_t)i); }
+ const char& operator[](int i) const { return std::string::operator[]((size_t)i); }
     static const size_t npos = static_cast<size_t>(-1);
 
     wxString() = default;
