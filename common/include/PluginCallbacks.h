@@ -1,3 +1,4 @@
+#include "Pcsx2Types.h"
 /*  PCSX2 - PS2 Emulator for PCs
  *  Copyright (C) 2002-2010  PCSX2 Dev Team
  *
@@ -1435,3 +1436,4 @@ extern _PS2EpassConfig PS2EpassConfig;
 #endif
 
 #endif // __PLUGINCALLBACKS_H__
+
