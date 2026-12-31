@@ -1,5 +1,3 @@
-include_directories(${CMAKE_SOURCE_DIR}/pcsx2/gui)
-add_compile_options(-include ${CMAKE_SOURCE_DIR}/pcsx2/ios/include/wx/gdicmn.h)
 # -------------------------------------------------------------------------------
 # CMakeLists.ios.txt - Headless arm64 iOS build of the pcsx2_core static library
 # Target: iPhone XR / Apple A12 / iOS 18.0+ (per AGENTS.md)

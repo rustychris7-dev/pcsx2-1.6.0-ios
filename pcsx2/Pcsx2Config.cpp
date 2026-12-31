@@ -20,7 +20,9 @@
 #include "Utilities/IniInterface.h"
 #include "Config.h"
 #include "GS.h"
+#ifndef PCSX2_HEADLESS
 #include "gui/GSFrame.h"
+#endif
 
 void TraceLogFilters::LoadSave( IniInterface& ini )
 {
@@ -486,3 +488,4 @@ void Pcsx2Config::Save( const wxString& dstfile )
 	IniSaver saver( cfg );
 	LoadSave( saver );
 }
+
