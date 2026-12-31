@@ -1,5 +1,5 @@
 include_directories(${CMAKE_SOURCE_DIR}/3rdparty/simde)
-add_compile_options("SHELL:-include ${CMAKE_SOURCE_DIR}/pcsx2/ios/include/iOSPrefix.h)"
+add_compile_options(-include ${CMAKE_SOURCE_DIR}/pcsx2/ios/include/iOSPrefix.h)
 # -------------------------------------------------------------------------------
 # CMakeLists.ios.txt - Headless arm64 iOS build of the pcsx2_core static library
 # Target: iPhone XR / Apple A12 / iOS 18.0+ (per AGENTS.md)
@@ -133,7 +133,7 @@ endif()
 # via NEON on arm64, provided SIMDE_ENABLE_NATIVE_ALIASES is set above.
 set(PCSX2_IOS_SIMD_UMBRELLA "${SIMDE_ROOT}/simde/x86/sse4.2.h" CACHE STRING
     "SIMDE header force-included into every translation unit")
-add_compile_options("SHELL:-include "${PCSX2_IOS_SIMD_UMBRELLA}"")
+add_compile_options("SHELL:-include ${PCSX2_IOS_SIMD_UMBRELLA}")
 
 # Shim headers (wx/*, x86emitter/tools.h, xmmintrin.h, ...) are prepended so
 # they win over desktop wxWidgets / x86 SDK headers.
