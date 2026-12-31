@@ -15,6 +15,5 @@
 #include <wx/string.h>
 #include <wx/filename.h>
 
-#ifndef wxOpen
-#define wxOpen(path, flags, mode) open((path), (flags), (mode))
-#endif
+inline int wxOpen(const char* path, int flags, int mode = 0666) { return open(path, flags, mode); }
+inline int wxOpen(const wxString& path, int flags, int mode = 0666) { return open(path.c_str(), flags, mode); }

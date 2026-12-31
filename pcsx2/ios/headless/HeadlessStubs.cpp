@@ -57,7 +57,6 @@ s32  CALLBACK SPU2open(void*) { return 0; }
 void CALLBACK SPU2close() {}
 }
 
-extern "C" void CALLBACK PADsetSlot(u8, u8) {}
 extern "C" void CALLBACK GSsetSettingsDir(const char*) {}
 extern "C" void CALLBACK GSsetBaseMem(void*) {}
 extern "C" void CALLBACK GSsetGameCRC(u32, int) {}
