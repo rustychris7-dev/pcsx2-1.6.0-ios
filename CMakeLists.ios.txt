@@ -1,3 +1,5 @@
+include_directories(${CMAKE_SOURCE_DIR}/pcsx2/gui)
+add_compile_options(-include ${CMAKE_SOURCE_DIR}/pcsx2/ios/include/wx/gdicmn.h)
 # -------------------------------------------------------------------------------
 # CMakeLists.ios.txt - Headless arm64 iOS build of the pcsx2_core static library
 # Target: iPhone XR / Apple A12 / iOS 18.0+ (per AGENTS.md)
@@ -461,3 +463,4 @@ endif()
 list(LENGTH PCSX2_CORE_SOURCES PCSX2_CORE_SOURCES_COUNT)
 message(STATUS "pcsx2_core: arm64 iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, "
     "-mcpu=${PCSX2_IOS_CPU}, interpreter-only, headless (${PCSX2_CORE_SOURCES_COUNT} sources)")
+
