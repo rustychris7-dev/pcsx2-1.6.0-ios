@@ -1,3 +1,4 @@
+include_directories(${CMAKE_SOURCE_DIR}/3rdparty/simde)
 add_compile_options(-include ${CMAKE_SOURCE_DIR}/pcsx2/ios/include/iOSPrefix.h)
 # -------------------------------------------------------------------------------
 # CMakeLists.ios.txt - Headless arm64 iOS build of the pcsx2_core static library
@@ -462,5 +463,6 @@ endif()
 list(LENGTH PCSX2_CORE_SOURCES PCSX2_CORE_SOURCES_COUNT)
 message(STATUS "pcsx2_core: arm64 iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, "
     "-mcpu=${PCSX2_IOS_CPU}, interpreter-only, headless (${PCSX2_CORE_SOURCES_COUNT} sources)")
+
 
 
