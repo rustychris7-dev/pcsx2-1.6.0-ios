@@ -28,7 +28,6 @@ class wxLongLong
     long long m_value;
 
 public:
- wxFileName(const wxString& fullpath, int) : wxFileName(fullpath) {}
     wxLongLong(long long value = 0) : m_value(value) {}
     long long GetValue() const { return m_value; }
     long long ToLong() const { return m_value; }
