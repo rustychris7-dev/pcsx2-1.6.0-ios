@@ -202,4 +202,13 @@ public:
     }
 };
 
-typedef wxFile wxFFile;
+class wxFFile : public wxFile {
+public:
+wxFFile() = default;
+wxFFile(const wxString& path, const wchar_t* mode = L"rb") {
+Open(path, (mode && mode[0] == L'w') ? wxFile::write : wxFile::read);
+}
+wxFFile(const wxString& path, const char* mode) {
+Open(path, (mode && mode[0] == 'w') ? wxFile::write : wxFile::read);
+}
+};
