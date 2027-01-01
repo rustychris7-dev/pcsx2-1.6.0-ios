@@ -85,3 +85,19 @@ return *g_ios_core_thread;
 
 
 
+
+#include "DebugTools/DebugInterface.h"
+
+bool CBreakPoints::CheckSkipFirst(u32) { return false; }
+const char* CBreakPoints::GetBreakPointCondition(u32) { return nullptr; }
+std::vector<MemCheck> CBreakPoints::GetMemChecks() { return {}; }
+u32 standardizeBreakpointAddress(u32 addr) { return addr; }
+bool DebugInterface::parseExpression(std::vector<std::pair<u64, u64>>&, const char*, u64&) { return false; }
+
+bool SysCoreThread::HasPendingStateChangeRequest() const { return false; }
+
+_DEV9async DEV9async = nullptr;
+_SPU2async SPU2async = nullptr;
+_USBasync USBasync = nullptr;
+_dev9Handler dev9Handler = nullptr;
+_usbHandler usbHandler = nullptr;
