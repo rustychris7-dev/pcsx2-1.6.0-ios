@@ -960,3 +960,22 @@ u64 SysPluginBindings::McdGetCRC(uint, uint) { return 0; }
 extern "C" void CALLBACK PADsetSlot(u8, u8) {}
 
 
+
+#include "CDVD/CDVDaccess.h"
+#include "Vif_Unpack.h"
+#include "newVif.h"
+
+void SymbolMap::LoadNocashSym(const char*) {}
+void SymbolMap::UpdateActiveSymbols() {}
+
+CDVD_API* CDVD = nullptr;
+
+extern "C" void CALLBACK GSreadFIFO2(u64* pMem, int) { if (pMem) *pMem = 0; }
+
+__aligned16 nVifStruct nVif[2] = {};
+__aligned16 const u8 nVifT[16] = {};
+template<int idx> int nVifUnpack(const u8*) { return 0; }
+template int nVifUnpack<0>(const u8*);
+template int nVifUnpack<1>(const u8*);
+
+void vtlb_dynarec_init() {}
