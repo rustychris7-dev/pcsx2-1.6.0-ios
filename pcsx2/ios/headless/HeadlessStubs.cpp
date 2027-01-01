@@ -935,3 +935,14 @@ namespace COP2 {
 }
 }}}
 
+
+#include "SaveState.h"
+
+void SaveStateBase::InputRecordingFreeze() {}
+void SysPluginBindings::McdNextFrame(uint, uint) {}
+const PluginInfo tbl_PluginInfo[PluginId_Count] = {};
+
+namespace Exception {
+wxString SaveStateLoadError::FormatDiagnosticMessage() const { return L"SaveStateLoadError"; }
+wxString SaveStateLoadError::FormatDisplayMessage() const { return L"SaveStateLoadError"; }
+}
