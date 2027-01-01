@@ -949,3 +949,12 @@ wxString SaveStateLoadError::FormatDisplayMessage() const { return L"SaveStateLo
 
 bool SysPluginBindings::McdReIndex(uint, uint, const wxString&) { return false; }
 SysPluginBindings SysPlugins;
+
+bool SysPluginBindings::McdIsPresent(uint, uint) { return false; }
+void SysPluginBindings::McdGetSizeInfo(uint, uint, PS2E_McdSizeInfo&) {}
+bool SysPluginBindings::McdIsPSX(uint, uint) { return false; }
+void SysPluginBindings::McdRead(uint, uint, u8*, u32, int) {}
+void SysPluginBindings::McdSave(uint, uint, const u8*, u32, int) {}
+void SysPluginBindings::McdEraseBlock(uint, uint, u32) {}
+u64 SysPluginBindings::McdGetCRC(uint, uint) { return 0; }
+extern "C" s32 CALLBACK PADsetSlot(u8, u8) { return 1; }
