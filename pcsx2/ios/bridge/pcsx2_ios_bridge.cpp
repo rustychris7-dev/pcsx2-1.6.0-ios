@@ -4,6 +4,8 @@
 #include "CDVD/CDVDaccess.h"
 #include "Memory.h"
 #include "R5900.h"
+#include "R3000A.h"
+#include "VUmicro.h"
 #include "ps2/BiosTools.h"
 #include <vector>
 #include <string>
@@ -56,7 +58,7 @@ cfg.Cpu.Recompiler.EnableIOP = false;
 cfg.Cpu.Recompiler.EnableVU0 = false;
 cfg.Cpu.Recompiler.EnableVU1 = false;
 cfg.BiosFilename = wxString(biosFile.c_str());
-Cpu = &intCpu;
+static InterpVU0 s_vu0_interp; static InterpVU1 s_vu1_interp; Cpu = &intCpu; CpuVU0 = &s_vu0_interp; CpuVU1 = &s_vu1_interp; psxCpu = &psxInt;
 
 g_boot_step = 1;
 if (!g_vm_ready) {
@@ -109,3 +111,4 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
