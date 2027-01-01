@@ -957,5 +957,6 @@ void SysPluginBindings::McdRead(uint, uint, u8*, u32, int) {}
 void SysPluginBindings::McdSave(uint, uint, const u8*, u32, int) {}
 void SysPluginBindings::McdEraseBlock(uint, uint, u32) {}
 u64 SysPluginBindings::McdGetCRC(uint, uint) { return 0; }
-extern "C" auto CALLBACK PADsetSlot(u8 p, u8 s) -> decltype(PADsetSlot(p, s)) { return {}; }
+extern "C" void CALLBACK PADsetSlot(u8, u8) {}
+
 
