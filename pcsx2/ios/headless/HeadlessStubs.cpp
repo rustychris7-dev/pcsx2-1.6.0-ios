@@ -1046,3 +1046,67 @@ void recMicroVU1::Vsync() noexcept {}
 void recMicroVU1::ResumeXGkick() {}
 uint recMicroVU1::GetCacheReserve() const { return 0; }
 void recMicroVU1::SetCacheReserve(uint) const {}
+
+SysCorePlugins::~SysCorePlugins() {}
+void SysCorePlugins::Load(PluginsEnum_t, const wxString&) {}
+void SysCorePlugins::Load(const wxString (&)[PluginId_Count]) {}
+void SysCorePlugins::Unload() {}
+void SysCorePlugins::Unload(PluginsEnum_t) {}
+bool SysCorePlugins::Init() { return true; }
+void SysCorePlugins::Init(PluginsEnum_t) {}
+void SysCorePlugins::Shutdown(PluginsEnum_t) {}
+bool SysCorePlugins::Shutdown() { return true; }
+void SysCorePlugins::Open() {}
+void SysCorePlugins::Open(PluginsEnum_t) {}
+void SysCorePlugins::Close(PluginsEnum_t) {}
+void SysCorePlugins::Close() {}
+bool SysCorePlugins::IsOpen(PluginsEnum_t) const { return true; }
+bool SysCorePlugins::IsInitialized(PluginsEnum_t) const { return true; }
+bool SysCorePlugins::IsLoaded(PluginsEnum_t) const { return true; }
+size_t SysCorePlugins::GetFreezeSize(PluginsEnum_t) { return 0; }
+void SysCorePlugins::FreezeOut(PluginsEnum_t, void*) {}
+void SysCorePlugins::FreezeOut(PluginsEnum_t, pxOutputStream&) {}
+void SysCorePlugins::FreezeIn(PluginsEnum_t, pxInputStream&) {}
+void SysCorePlugins::Freeze(PluginsEnum_t, SaveStateBase&) {}
+bool SysCorePlugins::DoFreeze(PluginsEnum_t, int, freezeData*) { return true; }
+bool SysCorePlugins::KeyEvent(const keyEvent&) { return false; }
+void SysCorePlugins::Configure(PluginsEnum_t) {}
+void SysCorePlugins::SetSettingsFolder(const wxString&) {}
+void SysCorePlugins::SetLogFolder(const wxString&) {}
+void SysCorePlugins::SendSettingsFolder() {}
+void SysCorePlugins::SendLogFolder() {}
+bool SysCorePlugins::NeedsClose() const { return false; }
+bool SysCorePlugins::NeedsOpen() const { return false; }
+bool SysCorePlugins::NeedsShutdown() const { return false; }
+bool SysCorePlugins::NeedsInit() const { return false; }
+bool SysCorePlugins::NeedsLoad() const { return false; }
+bool SysCorePlugins::NeedsUnload() const { return false; }
+bool SysCorePlugins::OpenPlugin_GS() { return true; }
+bool SysCorePlugins::OpenPlugin_CDVD() { return true; }
+bool SysCorePlugins::OpenPlugin_PAD() { return true; }
+bool SysCorePlugins::OpenPlugin_SPU2() { return true; }
+bool SysCorePlugins::OpenPlugin_DEV9() { return true; }
+bool SysCorePlugins::OpenPlugin_USB() { return true; }
+bool SysCorePlugins::OpenPlugin_FW() { return true; }
+bool SysCorePlugins::OpenPlugin_Mcd() { return true; }
+void SysCorePlugins::ClosePlugin_GS() {}
+void SysCorePlugins::ClosePlugin_CDVD() {}
+void SysCorePlugins::ClosePlugin_PAD() {}
+void SysCorePlugins::ClosePlugin_SPU2() {}
+void SysCorePlugins::ClosePlugin_DEV9() {}
+void SysCorePlugins::ClosePlugin_USB() {}
+void SysCorePlugins::ClosePlugin_FW() {}
+void SysCorePlugins::ClosePlugin_Mcd() {}
+
+SysCoreThread::~SysCoreThread() {}
+void SysCoreThread::OnResumeReady() {}
+void SysCoreThread::Reset() {}
+void SysCoreThread::ResetQuick() {}
+void SysCoreThread::Cancel(bool) {}
+bool SysCoreThread::Cancel(const wxTimeSpan&) { return true; }
+bool SysCoreThread::StateCheckInThread() { return true; }
+void SysCoreThread::VsyncInThread() {}
+void SysCoreThread::GameStartingInThread() {}
+void SysCoreThread::ApplySettings(const Pcsx2Config&) {}
+void SysCoreThread::UploadStateCopy(const VmStateBuffer&) {}
+void SysCoreThread::SetElfOverride(const wxString&) {}
