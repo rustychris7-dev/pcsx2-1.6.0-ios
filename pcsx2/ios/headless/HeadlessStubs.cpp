@@ -993,3 +993,8 @@ void CALLBACK USBwrite8(u32, u8) {}
 void CALLBACK USBwrite16(u32, u16) {}
 void CALLBACK USBwrite32(u32, u32) {}
 }
+
+#include "Utilities/pxStreams.h"
+pxStreamBase::pxStreamBase(const wxString& filename) : m_filename(filename) {}
+bool pxStreamBase::IsOk() const { return false; }
+pxInputStream::pxInputStream(const wxString& filename, wxInputStream* stream) : pxStreamBase(filename), m_stream_in(stream) {}
