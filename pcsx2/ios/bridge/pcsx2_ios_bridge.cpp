@@ -7,7 +7,8 @@
 #include "R3000A.h"
 typedef void (*Fnptr_Void)();
 #include "VUmicro.h"
-#include "ps2/BiosTools.h"
+#include <cstdio>
+#include <cstring>
 #include <vector>
 #include <string>
 #include <thread>
@@ -79,7 +80,11 @@ g_boot_step = 3;
 // Skip CDVDsys_SetFile during initial BIOS boot
 std::this_thread::sleep_for(std::chrono::milliseconds(400));
 g_boot_step = 4;
-LoadBIOS();
+if (FILE* bf = fopen(biosFile.c_str(), "rb")) {
+memset(eeMem->ROM, 0, Ps2MemSize::Rom);
+fread(eeMem->ROM, 1, Ps2MemSize::Rom, bf);
+fclose(bf);
+}
 std::this_thread::sleep_for(std::chrono::milliseconds(400));
 g_boot_step = 5;
 cpuReset();
@@ -108,6 +113,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
