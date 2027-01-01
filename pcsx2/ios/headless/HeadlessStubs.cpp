@@ -946,3 +946,6 @@ namespace Exception {
 wxString SaveStateLoadError::FormatDiagnosticMessage() const { return L"SaveStateLoadError"; }
 wxString SaveStateLoadError::FormatDisplayMessage() const { return L"SaveStateLoadError"; }
 }
+
+bool SysPluginBindings::McdReIndex(uint, uint, const wxString&) { return false; }
+SysPluginBindings SysPlugins;
