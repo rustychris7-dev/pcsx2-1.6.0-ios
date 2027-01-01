@@ -72,7 +72,7 @@ GetVmMemory().ReserveAll();
 GetVmMemory().CommitAll();
 if (!eeMem) return -3;
 g_boot_step = 2;
-memBindConditionalHandlers();
+extern void vtlb_Init(); memBindConditionalHandlers(); vtlb_Init();
 g_vm_ready = true;
 }
 
@@ -141,6 +141,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
