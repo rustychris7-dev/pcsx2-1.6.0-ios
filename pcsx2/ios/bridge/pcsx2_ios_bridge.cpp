@@ -7,6 +7,9 @@
 #include "R3000A.h"
 typedef void (*Fnptr_Void)();
 #include "VUmicro.h"
+#include "Hw.h"
+#include "Rcnt.h"
+#include "IopHw.h"
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -87,7 +90,24 @@ fclose(bf);
 }
 std::this_thread::sleep_for(std::chrono::milliseconds(400));
 g_boot_step = 5;
-cpuReset();
+memset(&cpuRegs, 0, sizeof(cpuRegs));
+memset(&fpuRegs, 0, sizeof(fpuRegs));
+memset(tlb, 0, sizeof(tlb));
+cpuRegs.pc = 0xbfc00000;
+cpuRegs.CP0.n.Config = 0x440;
+cpuRegs.CP0.n.Status.val = 0x70400004;
+cpuRegs.CP0.n.PRid = 0x00002e20;
+fpuRegs.fprc[0] = 0x00002e30;
+fpuRegs.fprc[31] = 0x01000001;
+g_nextEventCycle = cpuRegs.cycle + 4;
+EEsCycle = 0;
+EEoCycle = cpuRegs.cycle;
+pgifInit();
+hwReset();
+rcntInit();
+psxReset();
+extern void Deci2Reset();
+Deci2Reset();
 std::this_thread::sleep_for(std::chrono::milliseconds(400));
 g_boot_step = 6;
 while (g_core_running.load()) {
@@ -113,6 +133,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
