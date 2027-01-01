@@ -16,8 +16,6 @@ const wxChar* pxExpandMsg(const wxChar* englishContent) { return englishContent;
 const wxChar* pxGetTranslation(const wxChar* message) { return message; }
 bool pxIsEnglish(int) { return true; }
 
-wxString fromUTF8(const char* src) { return wxString(src); }
-wxString fromAscii(const char* src) { return wxString(src); }
 
 const wxChar* EnumToString(SSE_RoundMode id)
 {
@@ -170,4 +168,16 @@ static SysMtgsThread* g_ios_mtgs = nullptr;
 SysMtgsThread& GetMTGS() {
 if (!g_ios_mtgs) g_ios_mtgs = new SysMtgsThread();
 return *g_ios_mtgs;
+}
+extern "C" {
+u8 CALLBACK DEV9read8(u32) { return 0; }
+u16 CALLBACK DEV9read16(u32) { return 0; }
+u32 CALLBACK DEV9read32(u32) { return 0; }
+void CALLBACK DEV9write8(u32, u8) {}
+void CALLBACK DEV9write16(u32, u16) {}
+void CALLBACK DEV9write32(u32, u32) {}
+u16 CALLBACK SPU2read(u32) { return 0; }
+void CALLBACK SPU2write(u32, u16) {}
+void CALLBACK SPU2reset() {}
+void CALLBACK GSreadFIFO(u64* pMem) { if (pMem) *pMem = 0; }
 }
