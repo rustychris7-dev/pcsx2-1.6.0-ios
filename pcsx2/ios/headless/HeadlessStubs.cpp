@@ -59,3 +59,23 @@ SysAllocVM::SysAllocVM() { GetVmMemory().ReserveAll(); }
 SysAllocVM::~SysAllocVM() {}
 
 const wxChar* pxExpandMsg(const wxChar* msg) { return msg ? msg : L""; }
+
+#include "System/SysThreads.h"
+#include "DebugTools/Breakpoints.h"
+#include "DebugTools/SymbolMap.h"
+#include "VUmicro.h"
+
+bool CBreakPoints::breakpointTriggered_ = false;
+SymbolMap symbolMap;
+void SymbolMap::AddLabel(const char*, u32, int) {}
+
+const wxChar* pxGetTranslation(const wxChar* msg) { return msg ? msg : L""; }
+
+recMicroVU0::recMicroVU0() {}
+recMicroVU1::recMicroVU1() {}
+
+static SysCoreThread* g_ios_core_thread = nullptr;
+SysCoreThread& GetCoreThread() {
+if (!g_ios_core_thread) g_ios_core_thread = new SysCoreThread();
+return *g_ios_core_thread;
+}
