@@ -57,3 +57,5 @@ return *g_ios_vm_mem;
 
 SysAllocVM::SysAllocVM() { GetVmMemory().ReserveAll(); }
 SysAllocVM::~SysAllocVM() {}
+
+const wxChar* pxExpandMsg(const wxChar* msg) { return msg ? msg : L""; }
