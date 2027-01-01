@@ -70,7 +70,7 @@ g_boot_step = 1;
 if (!g_vm_ready) {
 extern void vtlb_Init();
 extern void vtlb_Core_Alloc();
-extern void vtlb_Alloc_Ppmap(); vtlb_Reset(); psxMemReset(); extern void vtlb_Alloc_Ppmap(); extern void psxMemReset();
+extern void vtlb_Alloc_Ppmap(); vtlb_Reset();  extern void vtlb_Alloc_Ppmap(); extern void 
 vtlb_Core_Alloc();
 vtlb_Init();
 if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
@@ -79,7 +79,7 @@ GetVmMemory().CommitAll();
 if (!eeMem) return -3;
 g_boot_step = 2;
 memBindConditionalHandlers();
-vtlb_Alloc_Ppmap(); vtlb_Reset(); psxMemReset();
+vtlb_Alloc_Ppmap(); vtlb_Reset(); 
 g_vm_ready = true;
 }
 
@@ -148,6 +148,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
