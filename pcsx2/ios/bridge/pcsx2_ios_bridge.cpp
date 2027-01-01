@@ -102,7 +102,7 @@ fpuRegs.fprc[31] = 0x01000001;
 g_nextEventCycle = cpuRegs.cycle + 4;
 EEsCycle = 0;
 EEoCycle = cpuRegs.cycle;
-pgifInit();
+extern void pgifInit(); pgifInit();
 hwReset();
 rcntInit();
 psxReset();
@@ -133,6 +133,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
