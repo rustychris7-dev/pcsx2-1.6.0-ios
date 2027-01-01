@@ -62,8 +62,8 @@ extern "C" void CALLBACK GSsetExclusive(int) {}
 
 void CALLBACK GSsetSettingsDir(const char*) {}
 #include "PS2Edefs.h"
-#include "System.h"
 #include "Config.h"
+#include "System.h"
 #include <cstdint>
 #include <cstdio>
 
@@ -85,8 +85,6 @@ int Assertion(const wxString& text, const wxString& stacktrace) { printf("[PCSX2
 
 static int s_pad_byte = 0;
 static uint8_t s_pad_cmd = 0;
-extern "C" u8 CALLBACK PADstartPoll(int pad) { s_pad_byte = 0; return 0xff; }
-extern "C" u8 CALLBACK PADpoll(u8 value) {
 if (s_pad_byte == 0) { s_pad_cmd = value; s_pad_byte++; return 0x73; }
 if (s_pad_byte == 1) { s_pad_byte++; return 0x5a; }
 uint16_t activeLow = ~g_ios_pad_mask;
