@@ -91,7 +91,7 @@ return *g_ios_core_thread;
 
 u32 CBreakPoints::CheckSkipFirst(u32) { return 0; }
 BreakPointCond* CBreakPoints::GetBreakPointCondition(u32) { return nullptr; }
-std::vector<MemCheck> CBreakPoints::GetMemChecks() { return {}; }
+auto CBreakPoints::GetMemChecks() -> decltype(CBreakPoints::GetMemChecks()) { return {}; }
 u32 __fastcall standardizeBreakpointAddress(u32 addr) { return addr; }
 bool DebugInterface::parseExpression(PostfixExpression&, u64&) { return false; }
 
@@ -104,5 +104,6 @@ void CALLBACK USBasync(u32) {}
 }
 DEV9handler dev9Handler = nullptr;
 USBhandler usbHandler = nullptr;
+
 
 
