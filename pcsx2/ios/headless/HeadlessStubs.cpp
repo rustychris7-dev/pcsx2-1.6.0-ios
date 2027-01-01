@@ -206,3 +206,27 @@ void CALLBACK GSirqCallback(void (*)()) {}
 void CALLBACK GSsetBaseMem(void*) {}
 void CALLBACK GSsetGameCRC(int, int) {}
 }
+
+#include "R5900OpcodeTables.h"
+
+bool CBreakPoints::IsAddressBreakPoint(u32) { return false; }
+std::vector<MemCheck> CBreakPoints::memChecks_;
+
+DEFINE_EXCEPTION_MESSAGES(PluginError)
+
+namespace R5900 {
+namespace Dynarec {
+namespace OpcodeImpl {
+void recSD() {}
+void recSQC2() {}
+void recUnknown() {}
+}
+}
+namespace OpcodeDisasm {
+void SD(std::string&) {}
+void SQC2(std::string&) {}
+void Unknown(std::string&) {}
+}
+}
+
+extern "C" void CALLBACK USBsetRAM(void*) {}
