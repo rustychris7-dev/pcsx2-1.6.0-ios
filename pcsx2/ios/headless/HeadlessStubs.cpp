@@ -63,6 +63,7 @@ const wxChar* pxExpandMsg(const wxChar* msg) { return msg ? msg : L""; }
 #include "System/SysThreads.h"
 #include "DebugTools/Breakpoints.h"
 #include "DebugTools/SymbolMap.h"
+#include "Pcsx2Defs.h"
 #include "Common.h"
 #include "VUmicro.h"
 
@@ -80,4 +81,5 @@ SysCoreThread& GetCoreThread() {
 if (!g_ios_core_thread) g_ios_core_thread = new SysCoreThread();
 return *g_ios_core_thread;
 }
+
 
