@@ -475,7 +475,11 @@ message(STATUS "pcsx2_core: arm64 iOS ${CMAKE_OSX_DEPLOYMENT_TARGET}, "
 add_executable(PCSX2iOS
 ${CMAKE_SOURCE_DIR}/pcsx2/ios/bridge/pcsx2_ios_bridge.cpp
 ${CMAKE_SOURCE_DIR}/pcsx2/ios/bridge/main.mm
+${CMAKE_SOURCE_DIR}/common/src/Utilities/Console.cpp
+${CMAKE_SOURCE_DIR}/common/src/Utilities/VirtualMemory.cpp
+${CMAKE_SOURCE_DIR}/pcsx2/System.cpp
 )
+target_link_options(PCSX2iOS PRIVATE "-Wl,-error_limit,0")
 target_include_directories(PCSX2iOS PRIVATE ${CMAKE_SOURCE_DIR}/pcsx2/ios/bridge)
 target_link_libraries(PCSX2iOS PRIVATE
 pcsx2_core
@@ -484,5 +488,8 @@ pcsx2_core
 "-framework CoreGraphics"
 "-framework QuartzCore"
  "-framework UniformTypeIdentifiers"
+ "-framework UniformTypeIdentifiers"
 )
+
+
 
