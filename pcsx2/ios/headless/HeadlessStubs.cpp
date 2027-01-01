@@ -1110,3 +1110,12 @@ void SysCoreThread::GameStartingInThread() {}
 void SysCoreThread::ApplySettings(const Pcsx2Config&) {}
 void SysCoreThread::UploadStateCopy(const VmStateBuffer&) {}
 void SysCoreThread::SetElfOverride(const wxString&) {}
+
+void SysCoreThread::DoCpuExecute() {}
+void SysCoreThread::DoCpuReset() {}
+void SysCoreThread::ExecuteTaskInThread() {}
+void SysCoreThread::OnCleanupInThread() {}
+void SysCoreThread::OnResumeInThread(bool) {}
+void SysCoreThread::OnStart() {}
+void SysCoreThread::OnSuspendInThread() {}
+void SysCoreThread::Start() {}
