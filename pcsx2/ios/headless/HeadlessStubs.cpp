@@ -40,3 +40,20 @@ return 0xff;
 }
 
 void CALLBACK GSsetSettingsDir(const char*) {}
+
+#include "R5900.h"
+#include "R3000A.h"
+#include "x86emitter/tools.h"
+
+__aligned16 x86capabilities x86caps;
+R5900cpu recCpu = {};
+R3000Acpu psxRec = {};
+
+static SysMainMemory* g_ios_vm_mem = nullptr;
+SysMainMemory& GetVmMemory() {
+if (!g_ios_vm_mem) g_ios_vm_mem = new SysMainMemory();
+return *g_ios_vm_mem;
+}
+
+SysAllocVM::SysAllocVM() { GetVmMemory().ReserveAll(); }
+SysAllocVM::~SysAllocVM() {}
