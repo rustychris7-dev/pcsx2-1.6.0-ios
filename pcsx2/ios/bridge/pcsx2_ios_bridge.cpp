@@ -1,9 +1,10 @@
 #include "pcsx2_ios_bridge.h"
-#include "AppConfig.h"
+#include "Config.h"
 #include "System.h"
 #include "CDVD/CDVDaccess.h"
 #include "Memory.h"
 #include "R5900.h"
+#include "ps2/BiosTools.h"
 #include <vector>
 #include <string>
 #include <thread>
@@ -15,9 +16,10 @@ uint8_t g_ios_lx = 128, g_ios_ly = 128, g_ios_rx = 128, g_ios_ry = 128;
 
 static std::string g_bios_dir, g_cfg_dir;
 static std::vector<uint32_t> g_fb(640 * 448, 0xFF181824);
-static std::atomic<bool> g_core_running{false};
+static std::atomic<bool> g_core_running(false);
 static std::thread g_emu_thread;
 static SysAllocVM* g_vm_alloc = nullptr;
+static bool g_vm_ready = false;
 static uint32_t g_frame_tick = 0;
 
 static std::string FindFirstBios(const std::string& dir) {
@@ -43,15 +45,41 @@ return 0;
 
 int pcsx2_ios_boot_iso(const char* iso_path) {
 std::string biosFile = FindFirstBios(g_bios_dir);
-if (!biosFile.empty() && g_Conf) g_Conf->BaseFilenames.Bios = wxString(biosFile.c_str());
-if (iso_path && iso_path[0] != '\0') CDVDsys_SetFile(CDVD_SourceType::Iso, wxString(iso_path));
-else CDVDsys_SetFile(CDVD_SourceType::NoDisc, wxString());
+if (biosFile.empty()) return -1;
+
+auto& cfg = const_cast<Pcsx2Config&>(EmuConfig);
+cfg.Cpu.Recompiler.EnableEE = false;
+cfg.Cpu.Recompiler.EnableIOP = false;
+cfg.Cpu.Recompiler.EnableVU0 = false;
+cfg.Cpu.Recompiler.EnableVU1 = false;
+cfg.BaseFilenames.Bios = wxString(biosFile.c_str());
+Cpu = &intCpu;
+
+if (!g_vm_ready) {
+if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
+GetVmMemory().ReserveAll();
+GetVmMemory().CommitAll();
+g_vm_ready = true;
+}
+
+if (iso_path && iso_path[0] != '\0') {
+CDVDsys_SetFile(CDVD_SourceType::Iso, wxString(iso_path));
+} else {
+CDVDsys_SetFile(CDVD_SourceType::NoDisc, wxString());
+}
+
 if (!g_core_running.exchange(true)) {
 g_emu_thread = std::thread([]() {
+try {
 SysClearExecutionCache();
+LoadBIOS();
 cpuReset();
-if (Cpu) Cpu->Execute();
+while (g_core_running.load()) {
+intCpu.Execute();
+}
+} catch (...) {
 g_core_running = false;
+}
 });
 g_emu_thread.detach();
 }
@@ -71,8 +99,3 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
-
-
-
-
-
