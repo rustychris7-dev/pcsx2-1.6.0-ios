@@ -57,7 +57,7 @@ Cpu = &intCpu;
 
 if (!g_vm_ready) {
 if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
-GetVmMemory().ReserveAll(); if (!GetVmMemory().MainMemory()) return -3;
+GetVmMemory().ReserveAll(); if (!eeMem) return -3;
 GetVmMemory().CommitAll();
 memBindConditionalHandlers();
 g_vm_ready = true;
@@ -95,4 +95,5 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
