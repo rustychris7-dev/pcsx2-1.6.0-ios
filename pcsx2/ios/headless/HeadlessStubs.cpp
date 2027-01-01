@@ -212,7 +212,7 @@ void CALLBACK GSsetGameCRC(int, int) {}
 bool CBreakPoints::IsAddressBreakPoint(u32) { return false; }
 std::vector<MemCheck> CBreakPoints::memChecks_;
 
-DEFINE_EXCEPTION_MESSAGES(PluginError)
+namespace Exception { DEFINE_EXCEPTION_MESSAGES(PluginError) }
 
 namespace R5900 {
 namespace Dynarec {
@@ -230,3 +230,4 @@ void Unknown(std::string&) {}
 }
 
 extern "C" void CALLBACK USBsetRAM(void*) {}
+
