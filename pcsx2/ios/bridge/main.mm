@@ -110,7 +110,7 @@ NSString *dest = [(self.pickingBIOS ? self.biosDir : self.isoDir) stringByAppend
 [[NSFileManager defaultManager] removeItemAtPath:dest error:nil];
 if ([[NSFileManager defaultManager] copyItemAtPath:src.path toPath:dest error:nil]) {
 if (self.pickingBIOS) self.statusLabel.text = [NSString stringWithFormat:@"BIOS: %@", src.lastPathComponent];
-else { pcsx2_ios_boot_iso(dest.UTF8String); self.statusLabel.text = [NSString stringWithFormat:@"ISO: %@", src.lastPathComponent]; } if (scoped) [src stopAccessingSecurityScopedResource];
+else { int rc = pcsx2_ios_boot_iso(dest.UTF8String); self.statusLabel.text = [NSString stringWithFormat:@"ISO: %@ (rc=%d)", src.lastPathComponent, rc]; } if (scoped) [src stopAccessingSecurityScopedResource];
 }
 }
 - (void)stepFrame {
@@ -129,4 +129,5 @@ CGColorSpaceRelease(cs);
 - (BOOL)application:(UIApplication *)a didFinishLaunchingWithOptions:(NSDictionary *)o { self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds]; self.window.rootViewController = [[PCSX2ViewController alloc] init]; [self.window makeKeyAndVisible]; return YES; }
 @end
 int main(int argc, char *argv[]) { @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass([PCSX2AppDelegate class])); } }
+
 

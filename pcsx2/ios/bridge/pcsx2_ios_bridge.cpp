@@ -44,6 +44,7 @@ return 0;
 }
 
 int pcsx2_ios_boot_iso(const char* iso_path) {
+try {
 std::string biosFile = FindFirstBios(g_bios_dir);
 if (biosFile.empty()) return -1;
 
@@ -59,6 +60,7 @@ if (!g_vm_ready) {
 if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
 GetVmMemory().ReserveAll();
 GetVmMemory().CommitAll();
+memBindConditionalHandlers();
 g_vm_ready = true;
 }
 
@@ -84,6 +86,10 @@ g_core_running = false;
 g_emu_thread.detach();
 }
 return 0;
+} catch (...) {
+g_core_running = false;
+return -2;
+}
 }
 
 int pcsx2_ios_run_frame(void) {
@@ -99,4 +105,3 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
-
