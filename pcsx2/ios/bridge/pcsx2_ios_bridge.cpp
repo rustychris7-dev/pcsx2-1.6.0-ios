@@ -5,6 +5,7 @@
 #include "Memory.h"
 #include "R5900.h"
 #include "R3000A.h"
+typedef void (*Fnptr_Void)();
 #include "VUmicro.h"
 #include "ps2/BiosTools.h"
 #include <vector>
@@ -111,4 +112,5 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
