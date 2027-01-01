@@ -38,15 +38,13 @@ return "";
 int pcsx2_ios_init(const char* bios_dir, const char* cfg_dir) {
 g_bios_dir = bios_dir ? bios_dir : "";
 g_cfg_dir = cfg_dir ? cfg_dir : "";
+if (!g_Conf) g_Conf = new AppConfig();
 auto& cfg = const_cast<Pcsx2Config&>(EmuConfig);
 cfg.Cpu.Recompiler.EnableEE = false;
 cfg.Cpu.Recompiler.EnableIOP = false;
 cfg.Cpu.Recompiler.EnableVU0 = false;
 cfg.Cpu.Recompiler.EnableVU1 = false;
-if (g_Conf) g_Conf->Folders.Bios = wxDirName(wxString(g_bios_dir.c_str()));
-if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
-GetVmMemory().CommitAll();
-memBindConditionalHandlers();
+g_Conf->Folders.Bios = wxDirName(wxString(g_bios_dir.c_str()));
 return 0;
 }
 
@@ -80,6 +78,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
