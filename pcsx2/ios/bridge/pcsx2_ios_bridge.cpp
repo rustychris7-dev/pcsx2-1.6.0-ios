@@ -67,12 +67,18 @@ static InterpVU0 s_vu0_interp; static InterpVU1 s_vu1_interp; Cpu = &intCpu; Cpu
 
 g_boot_step = 1;
 if (!g_vm_ready) {
+extern void vtlb_Init();
+extern void vtlb_Core_Alloc();
+extern void vtlb_Reset();
+vtlb_Core_Alloc();
+vtlb_Init();
 if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
 GetVmMemory().ReserveAll();
 GetVmMemory().CommitAll();
 if (!eeMem) return -3;
 g_boot_step = 2;
-extern void vtlb_Init(); extern void vtlb_Core_Alloc(); extern void vtlb_Reset(); vtlb_Core_Alloc(); memBindConditionalHandlers(); vtlb_Init(); vtlb_Reset();
+memBindConditionalHandlers();
+vtlb_Reset();
 g_vm_ready = true;
 }
 
@@ -141,6 +147,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
