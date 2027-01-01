@@ -980,3 +980,16 @@ template int nVifUnpack<1>(const u8*);
 
 void vtlb_dynarec_init() {}
 
+
+CDVD_API CDVDapi_Plugin = {};
+
+extern "C" {
+u32 CALLBACK SPU2ReadMemAddr(int) { return 0; }
+void CALLBACK SPU2WriteMemAddr(int, u32) {}
+u8 CALLBACK USBread8(u32) { return 0; }
+u16 CALLBACK USBread16(u32) { return 0; }
+u32 CALLBACK USBread32(u32) { return 0; }
+void CALLBACK USBwrite8(u32, u8) {}
+void CALLBACK USBwrite16(u32, u16) {}
+void CALLBACK USBwrite32(u32, u32) {}
+}
