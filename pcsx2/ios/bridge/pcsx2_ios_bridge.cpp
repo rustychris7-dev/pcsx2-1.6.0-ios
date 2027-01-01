@@ -102,12 +102,20 @@ fpuRegs.fprc[31] = 0x01000001;
 g_nextEventCycle = cpuRegs.cycle + 4;
 EEsCycle = 0;
 EEoCycle = cpuRegs.cycle;
-extern void pgifInit(); pgifInit();
+extern void pgifInit(); g_boot_step = 51;
+pgifInit();
 hwReset();
+std::this_thread::sleep_for(std::chrono::milliseconds(300));
+g_boot_step = 52;
 rcntInit();
+std::this_thread::sleep_for(std::chrono::milliseconds(300));
+g_boot_step = 53;
 psxReset();
+std::this_thread::sleep_for(std::chrono::milliseconds(300));
+g_boot_step = 54;
 extern void Deci2Reset();
 Deci2Reset();
+std::this_thread::sleep_for(std::chrono::milliseconds(300));
 std::this_thread::sleep_for(std::chrono::milliseconds(400));
 g_boot_step = 6;
 while (g_core_running.load()) {
@@ -133,6 +141,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
