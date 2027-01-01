@@ -86,13 +86,14 @@ return *g_ios_core_thread;
 
 
 
+#include "Plugins.h"
 #include "DebugTools/DebugInterface.h"
 
-bool CBreakPoints::CheckSkipFirst(u32) { return false; }
-const char* CBreakPoints::GetBreakPointCondition(u32) { return nullptr; }
-std::vector<MemCheck> CBreakPoints::GetMemChecks() { return {}; }
-u32 standardizeBreakpointAddress(u32 addr) { return addr; }
-bool DebugInterface::parseExpression(std::vector<std::pair<u64, u64>>&, const char*, u64&) { return false; }
+u32 CBreakPoints::CheckSkipFirst(u32) { return 0; }
+BreakPointCond* CBreakPoints::GetBreakPointCondition(u32) { return nullptr; }
+const std::vector<MemCheck>& CBreakPoints::GetMemChecks() { static std::vector<MemCheck> empty; return empty; }
+u32 __fastcall standardizeBreakpointAddress(u32 addr) { return addr; }
+bool DebugInterface::parseExpression(PostfixExpression&, u64&) { return false; }
 
 bool SysCoreThread::HasPendingStateChangeRequest() const { return false; }
 
