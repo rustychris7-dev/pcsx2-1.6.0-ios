@@ -1017,3 +1017,32 @@ void CALLBACK SPU2readDMA7Mem(u16*, int) {}
 void CALLBACK SPU2writeDMA4Mem(u16*, int) {}
 void CALLBACK SPU2writeDMA7Mem(u16*, int) {}
 }
+
+SysCorePlugins::SysCorePlugins() {}
+bool SysCorePlugins::AreLoaded() const { return true; }
+
+SysCoreThread::SysCoreThread() {}
+
+extern "C" {
+void CALLBACK DEV9readDMA8Mem(u32*, int) {}
+void CALLBACK DEV9writeDMA8Mem(u32*, int) {}
+}
+
+void recMicroVU0::Reserve() {}
+void recMicroVU0::Shutdown() noexcept {}
+void recMicroVU0::Reset() {}
+void recMicroVU0::Execute(u32) {}
+void recMicroVU0::Clear(u32, u32) {}
+void recMicroVU0::Vsync() noexcept {}
+uint recMicroVU0::GetCacheReserve() const { return 0; }
+void recMicroVU0::SetCacheReserve(uint) const {}
+
+void recMicroVU1::Reserve() {}
+void recMicroVU1::Shutdown() noexcept {}
+void recMicroVU1::Reset() {}
+void recMicroVU1::Execute(u32) {}
+void recMicroVU1::Clear(u32, u32) {}
+void recMicroVU1::Vsync() noexcept {}
+void recMicroVU1::ResumeXGkick() {}
+uint recMicroVU1::GetCacheReserve() const { return 0; }
+void recMicroVU1::SetCacheReserve(uint) const {}
