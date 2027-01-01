@@ -1000,3 +1000,20 @@ pxStreamBase::pxStreamBase(const wxString& filename) : m_filename(filename) {}
 bool pxStreamBase::IsOk() const { return false; }
 pxInputStream::pxInputStream(const wxString& filename, wxInputStream* stream) : pxStreamBase(filename), m_stream_in(stream) {}
 
+
+wxFileOffset pxStreamBase::Length() const { return 0; }
+void pxInputStream::Read(void*, size_t) {}
+wxStreamBase* pxInputStream::GetWxStreamBase() const { return nullptr; }
+wxFileOffset pxInputStream::Tell() const { return 0; }
+wxFileOffset pxInputStream::Seek(wxFileOffset, wxSeekMode) { return 0; }
+
+extern "C" {
+u32 CALLBACK FWread32(u32) { return 0; }
+void CALLBACK FWwrite32(u32, u32) {}
+void CALLBACK SPU2interruptDMA4() {}
+void CALLBACK SPU2interruptDMA7() {}
+void CALLBACK SPU2readDMA4Mem(u16*, int) {}
+void CALLBACK SPU2readDMA7Mem(u16*, int) {}
+void CALLBACK SPU2writeDMA4Mem(u16*, int) {}
+void CALLBACK SPU2writeDMA7Mem(u16*, int) {}
+}
