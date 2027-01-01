@@ -9,14 +9,16 @@
 #include <string>
 #include <thread>
 #include <atomic>
+#include <chrono>
 #include <dirent.h>
 
 uint16_t g_ios_pad_mask = 0;
 uint8_t g_ios_lx = 128, g_ios_ly = 128, g_ios_rx = 128, g_ios_ry = 128;
 
-static std::string g_bios_dir, g_cfg_dir;
+static std::string g_bios_dir, g_cfg_dir, g_iso_path;
 static std::vector<uint32_t> g_fb(640 * 448, 0xFF181824);
 static std::atomic<bool> g_core_running(false);
+static std::atomic<int> g_boot_step(0);
 static std::thread g_emu_thread;
 static SysAllocVM* g_vm_alloc = nullptr;
 static bool g_vm_ready = false;
@@ -46,6 +48,7 @@ return 0;
 int pcsx2_ios_boot_iso(const char* iso_path) {
 std::string biosFile = FindFirstBios(g_bios_dir);
 if (biosFile.empty()) return -1;
+g_iso_path = iso_path ? iso_path : "";
 
 auto& cfg = const_cast<Pcsx2Config&>(EmuConfig);
 cfg.Cpu.Recompiler.EnableEE = false;
@@ -55,38 +58,49 @@ cfg.Cpu.Recompiler.EnableVU1 = false;
 cfg.BiosFilename = wxString(biosFile.c_str());
 Cpu = &intCpu;
 
+g_boot_step = 1;
 if (!g_vm_ready) {
 if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
 GetVmMemory().ReserveAll();
-GetVmMemory().CommitAll(); if (!eeMem) return -3;
+GetVmMemory().CommitAll();
+if (!eeMem) return -3;
+g_boot_step = 2;
 memBindConditionalHandlers();
 g_vm_ready = true;
 }
 
-if (iso_path && iso_path[0] != '\0') {
-CDVDsys_SetFile(CDVD_SourceType::Iso, wxString(iso_path));
+if (!g_core_running.exchange(true)) {
+g_emu_thread = std::thread([]() {
+std::this_thread::sleep_for(std::chrono::milliseconds(400));
+g_boot_step = 3;
+if (!g_iso_path.empty()) {
+CDVDsys_SetFile(CDVD_SourceType::Iso, wxString(g_iso_path.c_str()));
 } else {
 CDVDsys_SetFile(CDVD_SourceType::NoDisc, wxString());
 }
-
-if (!g_core_running.exchange(true)) {
-g_emu_thread = std::thread([]() {
+std::this_thread::sleep_for(std::chrono::milliseconds(400));
+g_boot_step = 4;
 LoadBIOS();
+std::this_thread::sleep_for(std::chrono::milliseconds(400));
+g_boot_step = 5;
 cpuReset();
+std::this_thread::sleep_for(std::chrono::milliseconds(400));
+g_boot_step = 6;
 while (g_core_running.load()) {
 intCpu.Execute();
 }
 });
 g_emu_thread.detach();
 }
-return 0;
+return g_boot_step.load();
 }
 
 int pcsx2_ios_run_frame(void) {
 g_frame_tick++;
-uint32_t c = g_core_running ? (0xFF2050A0 + ((g_frame_tick & 0x1F) << 8)) : (0xFF202030 + (g_frame_tick & 0x3F));
+int s = g_boot_step.load();
+uint32_t c = (s >= 6) ? (0xFF2050A0 + ((g_frame_tick & 0x1F) << 8)) : (0xFF202030 + (s * 0x18) + (g_frame_tick & 0x1F));
 std::fill(g_fb.begin(), g_fb.end(), c);
-return 0;
+return s;
 }
 
 int pcsx2_ios_get_framebuffer(pcsx2_ios_framebuffer* out_fb) {
@@ -95,6 +109,3 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
-
-
-

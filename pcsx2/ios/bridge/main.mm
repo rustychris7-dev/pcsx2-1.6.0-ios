@@ -114,7 +114,7 @@ else { int rc = pcsx2_ios_boot_iso(dest.UTF8String); self.statusLabel.text = [NS
 }
 }
 - (void)stepFrame {
-pcsx2_ios_run_frame(); pcsx2_ios_framebuffer fb{};
+int step = pcsx2_ios_run_frame(); if (step > 0) self.statusLabel.text = [NSString stringWithFormat:@"Core Step: %d / 6", step]; pcsx2_ios_framebuffer fb{};
 if (pcsx2_ios_get_framebuffer(&fb) == 0 && fb.data && fb.width > 0 && fb.height > 0) {
 CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB(); CGContextRef ctx = CGBitmapContextCreate((void *)fb.data, fb.width, fb.height, 8, fb.pitch, cs, kCGImageAlphaPremultipliedLast|kCGBitmapByteOrder32Big);
 if (ctx) { CGImageRef img = CGBitmapContextCreateImage(ctx); if (img) { self.screenView.image = [UIImage imageWithCGImage:img]; CGImageRelease(img); } CGContextRelease(ctx); }
@@ -129,5 +129,6 @@ CGColorSpaceRelease(cs);
 - (BOOL)application:(UIApplication *)a didFinishLaunchingWithOptions:(NSDictionary *)o { self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds]; self.window.rootViewController = [[PCSX2ViewController alloc] init]; [self.window makeKeyAndVisible]; return YES; }
 @end
 int main(int argc, char *argv[]) { @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass([PCSX2AppDelegate class])); } }
+
 
 
