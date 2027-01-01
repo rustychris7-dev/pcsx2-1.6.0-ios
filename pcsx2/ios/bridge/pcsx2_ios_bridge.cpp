@@ -44,7 +44,6 @@ return 0;
 }
 
 int pcsx2_ios_boot_iso(const char* iso_path) {
-try {
 std::string biosFile = FindFirstBios(g_bios_dir);
 if (biosFile.empty()) return -1;
 
@@ -72,24 +71,15 @@ CDVDsys_SetFile(CDVD_SourceType::NoDisc, wxString());
 
 if (!g_core_running.exchange(true)) {
 g_emu_thread = std::thread([]() {
-try {
-SysClearExecutionCache();
 LoadBIOS();
 cpuReset();
 while (g_core_running.load()) {
 intCpu.Execute();
 }
-} catch (...) {
-g_core_running = false;
-}
 });
 g_emu_thread.detach();
 }
 return 0;
-} catch (...) {
-g_core_running = false;
-return -2;
-}
 }
 
 int pcsx2_ios_run_frame(void) {
