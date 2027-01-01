@@ -234,3 +234,33 @@ extern "C" void CALLBACK USBsetRAM(void*) {}
 
 
 
+
+namespace R5900 { namespace Dynarec { namespace OpcodeImpl {
+void recBREAK() {}
+void recCACHE() {}
+void recCOP0_Unknown() {}
+void recCOP1_Unknown() {}
+void recCOP2() {}
+void recMFSA() {}
+void recMMI_Unknown() {}
+void recMTSA() {}
+void recMTSAB() {}
+void recMTSAH() {}
+void recNULL() {}
+void recPREF() {}
+void recSYNC() {}
+void recSYSCALL() {}
+void recTEQ() {}
+void recTEQI() {}
+void recTGE() {}
+void recTGEI() {}
+void recTGEIU() {}
+void recTGEU() {}
+void recTLT() {}
+void recTLTI() {}
+void recTLTIU() {}
+void recTLTU() {}
+void recTNE() {}
+void recTNEI() {}
+}}}
+
