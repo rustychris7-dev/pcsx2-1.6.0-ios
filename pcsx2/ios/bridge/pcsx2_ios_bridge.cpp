@@ -76,11 +76,7 @@ if (!g_core_running.exchange(true)) {
 g_emu_thread = std::thread([]() {
 std::this_thread::sleep_for(std::chrono::milliseconds(400));
 g_boot_step = 3;
-if (!g_iso_path.empty()) {
-CDVDsys_SetFile(CDVD_SourceType::Iso, wxString(g_iso_path.c_str()));
-} else {
 CDVDsys_SetFile(CDVD_SourceType::NoDisc, wxString());
-}
 std::this_thread::sleep_for(std::chrono::milliseconds(400));
 g_boot_step = 4;
 LoadBIOS();
@@ -112,5 +108,6 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
