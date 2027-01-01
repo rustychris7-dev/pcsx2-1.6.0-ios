@@ -968,7 +968,7 @@ extern "C" void CALLBACK PADsetSlot(u8, u8) {}
 bool SymbolMap::LoadNocashSym(const char*) { return false; }
 void SymbolMap::UpdateActiveSymbols() {}
 
-CDVD_API* CDVD = nullptr;
+CDVD_API* CDVD = &CDVDapi_Iso;
 
 extern "C" void CALLBACK GSreadFIFO2(u64* pMem, int) { if (pMem) *pMem = 0; }
 
@@ -1119,3 +1119,4 @@ void SysCoreThread::OnResumeInThread(bool) {}
 void SysCoreThread::OnStart() {}
 void SysCoreThread::OnSuspendInThread() {}
 void SysCoreThread::Start() {}
+
