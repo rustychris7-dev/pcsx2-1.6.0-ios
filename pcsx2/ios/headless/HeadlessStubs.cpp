@@ -181,3 +181,28 @@ void CALLBACK SPU2write(u32, u16) {}
 void CALLBACK SPU2reset() {}
 void CALLBACK GSreadFIFO(u64* pMem) { if (pMem) *pMem = 0; }
 }
+
+#include "Utilities/Threading.h"
+
+uptr pDsp[2] = {0, 0};
+extern "C" int renderswitch = 0;
+
+Exception::PluginOpenError::PluginOpenError(PluginsEnum_t pid) : PluginError(pid) {}
+
+static SysCorePlugins* g_ios_plugins = nullptr;
+SysCorePlugins& GetCorePlugins() {
+if (!g_ios_plugins) g_ios_plugins = new SysCorePlugins();
+return *g_ios_plugins;
+}
+
+void Threading::Semaphore::WaitNoCancel() { WaitWithoutYield(); }
+
+extern "C" {
+void CALLBACK GSgifTransfer(const u32*, u32) {}
+void CALLBACK GSgifSoftReset(u32) {}
+void CALLBACK GSinitReadFIFO(u64*) {}
+void CALLBACK GSinitReadFIFO2(u64*, int) {}
+void CALLBACK GSirqCallback(void (*)()) {}
+void CALLBACK GSsetBaseMem(void*) {}
+void CALLBACK GSsetGameCRC(int, int) {}
+}
