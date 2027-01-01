@@ -92,13 +92,14 @@ return *g_ios_core_thread;
 u32 CBreakPoints::CheckSkipFirst(u32) { return 0; }
 BreakPointCond* CBreakPoints::GetBreakPointCondition(u32) { return nullptr; }
 const std::vector<MemCheck>& CBreakPoints::GetMemChecks() { static std::vector<MemCheck> empty; return empty; }
-u32 __fastcall standardizeBreakpointAddress(u32 addr) { return addr; }
+u32 standardizeBreakpointAddress(u32 addr) { return addr; }
 bool DebugInterface::parseExpression(PostfixExpression&, u64&) { return false; }
 
 bool SysCoreThread::HasPendingStateChangeRequest() const { return false; }
 
-_DEV9async DEV9async = nullptr;
-_SPU2async SPU2async = nullptr;
-_USBasync USBasync = nullptr;
-_dev9Handler dev9Handler = nullptr;
-_usbHandler usbHandler = nullptr;
+DEV9async DEV9async = nullptr;
+SPU2async SPU2async = nullptr;
+USBasync USBasync = nullptr;
+dev9Handler dev9Handler = nullptr;
+usbHandler usbHandler = nullptr;
+
