@@ -70,7 +70,7 @@ NSString *cfgDir = [docs stringByAppendingPathComponent:@"inis"]; NSFileManager 
 [fm createDirectoryAtPath:self.isoDir withIntermediateDirectories:YES attributes:nil error:nil];
 [fm createDirectoryAtPath:cfgDir withIntermediateDirectories:YES attributes:nil error:nil];
 pcsx2_ios_init(self.biosDir.UTF8String, cfgDir.UTF8String);
-[self setupTopBar]; [self setupTouchControls];
+[self setupTouchControls]; [self setupTopBar];
 self.displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(stepFrame)];
 [self.displayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
 }
@@ -105,12 +105,12 @@ UILayoutGuide *s = self.view.safeAreaLayoutGuide; NSLayoutConstraint *xc = L ? [
 - (void)onTapBIOS { self.pickingBIOS = YES; UIDocumentPickerViewController *p = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeData,UTTypeItem] asCopy:YES]; p.delegate = (id)self; [self presentViewController:p animated:YES completion:nil]; }
 - (void)onTapISO { self.pickingBIOS = NO; UIDocumentPickerViewController *p = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeData,UTTypeItem] asCopy:YES]; p.delegate = (id)self; [self presentViewController:p animated:YES completion:nil]; }
 - (void)documentPicker:(UIDocumentPickerViewController *)c didPickDocumentsAtURLs:(NSArray *)urls {
-NSURL *src = urls.firstObject; if (!src) return;
+NSURL *src = urls.firstObject; if (!src) return; BOOL scoped = [src startAccessingSecurityScopedResource];
 NSString *dest = [(self.pickingBIOS ? self.biosDir : self.isoDir) stringByAppendingPathComponent:src.lastPathComponent];
 [[NSFileManager defaultManager] removeItemAtPath:dest error:nil];
 if ([[NSFileManager defaultManager] copyItemAtPath:src.path toPath:dest error:nil]) {
 if (self.pickingBIOS) self.statusLabel.text = [NSString stringWithFormat:@"BIOS: %@", src.lastPathComponent];
-else { pcsx2_ios_boot_iso(dest.UTF8String); self.statusLabel.text = [NSString stringWithFormat:@"ISO: %@", src.lastPathComponent]; }
+else { pcsx2_ios_boot_iso(dest.UTF8String); self.statusLabel.text = [NSString stringWithFormat:@"ISO: %@", src.lastPathComponent]; } if (scoped) [src stopAccessingSecurityScopedResource];
 }
 }
 - (void)stepFrame {
@@ -129,3 +129,4 @@ CGColorSpaceRelease(cs);
 - (BOOL)application:(UIApplication *)a didFinishLaunchingWithOptions:(NSDictionary *)o { self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds]; self.window.rootViewController = [[PCSX2ViewController alloc] init]; [self.window makeKeyAndVisible]; return YES; }
 @end
 int main(int argc, char *argv[]) { @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass([PCSX2AppDelegate class])); } }
+
