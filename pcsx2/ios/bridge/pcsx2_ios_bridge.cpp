@@ -52,7 +52,7 @@ cfg.Cpu.Recompiler.EnableEE = false;
 cfg.Cpu.Recompiler.EnableIOP = false;
 cfg.Cpu.Recompiler.EnableVU0 = false;
 cfg.Cpu.Recompiler.EnableVU1 = false;
-cfg.BaseFilenames.Bios = wxString(biosFile.c_str());
+cfg.BiosFilename = wxString(biosFile.c_str());
 Cpu = &intCpu;
 
 if (!g_vm_ready) {
@@ -99,3 +99,4 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
