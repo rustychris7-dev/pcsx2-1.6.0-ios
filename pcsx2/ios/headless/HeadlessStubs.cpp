@@ -61,3 +61,43 @@ extern "C" void CALLBACK GSsetFrameSkip(int) {}
 extern "C" void CALLBACK GSsetExclusive(int) {}
 
 void CALLBACK GSsetSettingsDir(const char*) {}
+#include "PS2Edefs.h"
+#include "System.h"
+#include "Config.h"
+#include <cstdint>
+#include <cstdio>
+
+extern uint16_t g_ios_pad_mask;
+extern uint8_t g_ios_lx, g_ios_ly, g_ios_rx, g_ios_ry;
+
+static SysCpuProviderPack* g_ios_cpu_providers = nullptr;
+SysCpuProviderPack& GetCpuProviders() {
+if (!g_ios_cpu_providers) g_ios_cpu_providers = new SysCpuProviderPack();
+return *g_ios_cpu_providers;
+}
+
+namespace Msgbox {
+bool Alert(const wxString& text, const wxString& caption, int icon) { printf("[PCSX2 Alert] %s\n", text.c_str()); return true; }
+bool OkCancel(const wxString& text, const wxString& caption, int icon) { printf("[PCSX2 OkCancel] %s\n", text.c_str()); return true; }
+bool YesNo(const wxString& text, const wxString& caption, int icon) { printf("[PCSX2 YesNo] %s\n", text.c_str()); return true; }
+int Assertion(const wxString& text, const wxString& stacktrace) { printf("[PCSX2 Assert] %s\n", text.c_str()); return 0; }
+}
+
+static int s_pad_byte = 0;
+static uint8_t s_pad_cmd = 0;
+extern "C" u8 CALLBACK PADstartPoll(int pad) { s_pad_byte = 0; return 0xff; }
+extern "C" u8 CALLBACK PADpoll(u8 value) {
+if (s_pad_byte == 0) { s_pad_cmd = value; s_pad_byte++; return 0x73; }
+if (s_pad_byte == 1) { s_pad_byte++; return 0x5a; }
+uint16_t activeLow = ~g_ios_pad_mask;
+int idx = s_pad_byte++ - 2;
+if (s_pad_cmd == 0x42) {
+if (idx == 0) return (uint8_t)(activeLow & 0xff);
+if (idx == 1) return (uint8_t)((activeLow >> 8) & 0xff);
+if (idx == 2) return g_ios_rx;
+if (idx == 3) return g_ios_ry;
+if (idx == 4) return g_ios_lx;
+if (idx == 5) return g_ios_ly;
+}
+return 0xff;
+}
