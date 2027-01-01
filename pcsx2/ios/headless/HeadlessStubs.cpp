@@ -165,10 +165,7 @@ USBhandler usbHandler = nullptr;
 
 #include "GS.h"
 static SysMtgsThread* g_ios_mtgs = nullptr;
-SysMtgsThread& GetMTGS() {
-if (!g_ios_mtgs) g_ios_mtgs = new SysMtgsThread();
-return *g_ios_mtgs;
-}
+SysMtgsThread& GetMTGS() { alignas(SysMtgsThread) static char buf[sizeof(SysMtgsThread)] = {}; return *reinterpret_cast<SysMtgsThread*>(buf); }
 extern "C" {
 u8 CALLBACK DEV9read8(u32) { return 0; }
 u16 CALLBACK DEV9read16(u32) { return 0; }
@@ -1119,4 +1116,5 @@ void SysCoreThread::OnResumeInThread(bool) {}
 void SysCoreThread::OnStart() {}
 void SysCoreThread::OnSuspendInThread() {}
 void SysCoreThread::Start() {}
+
 
