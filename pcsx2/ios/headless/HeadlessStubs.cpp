@@ -965,7 +965,7 @@ extern "C" void CALLBACK PADsetSlot(u8, u8) {}
 #include "Vif_Unpack.h"
 #include "newVif.h"
 
-void SymbolMap::LoadNocashSym(const char*) {}
+bool SymbolMap::LoadNocashSym(const char*) { return false; }
 void SymbolMap::UpdateActiveSymbols() {}
 
 CDVD_API* CDVD = nullptr;
@@ -979,3 +979,4 @@ template int nVifUnpack<0>(const u8*);
 template int nVifUnpack<1>(const u8*);
 
 void vtlb_dynarec_init() {}
+
