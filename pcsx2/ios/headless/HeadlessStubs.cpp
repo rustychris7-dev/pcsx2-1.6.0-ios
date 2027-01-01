@@ -529,3 +529,10 @@ void XOR(std::string&) {}
 void XORI(std::string&) {}
 }}
 
+
+namespace R5900 { namespace Dynarec { namespace OpcodeImpl {
+void received() {}
+void recompile() {}
+void recompiled() {}
+}}}
+
