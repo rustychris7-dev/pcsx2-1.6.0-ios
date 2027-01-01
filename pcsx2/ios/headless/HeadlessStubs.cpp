@@ -100,13 +100,11 @@ if (idx == 5) return g_ios_ly;
 return 0xff;
 }
 
-void CALLBACK GSsetSettingsDir(const char*) {}
 
 #include "R5900.h"
 #include "R3000A.h"
 #include "x86emitter/tools.h"
 
-__aligned16 x86capabilities x86caps;
 R5900cpu recCpu = {};
 R3000Acpu psxRec = {};
 
@@ -119,7 +117,6 @@ return *g_ios_vm_mem;
 SysAllocVM::SysAllocVM() { GetVmMemory().ReserveAll(); }
 SysAllocVM::~SysAllocVM() {}
 
-const wxChar* pxExpandMsg(const wxChar* msg) { return msg ? msg : L""; }
 
 #include "System/SysThreads.h"
 #include "DebugTools/Breakpoints.h"
@@ -133,7 +130,6 @@ bool CBreakPoints::breakpointTriggered_ = false;
 SymbolMap symbolMap;
 void SymbolMap::AddLabel(const char*, u32, int) {}
 
-const wxChar* pxGetTranslation(const wxChar* msg) { return msg ? msg : L""; }
 
 recMicroVU0::recMicroVU0() {}
 recMicroVU1::recMicroVU1() {}
