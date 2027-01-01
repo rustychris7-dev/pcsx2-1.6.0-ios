@@ -1,7 +1,6 @@
 #include "pcsx2_ios_bridge.h"
 #include "AppConfig.h"
 #include "System.h"
-#include "BiosTools.h"
 #include "CDVD/CDVDaccess.h"
 #include "Memory.h"
 #include "R5900.h"
@@ -80,4 +79,5 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
