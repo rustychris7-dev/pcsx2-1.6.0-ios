@@ -74,7 +74,7 @@ g_vm_ready = true;
 }
 
 if (!g_core_running.exchange(true)) {
-g_emu_thread = std::thread([]() {
+g_emu_thread = std::thread([biosFile]() {
 std::this_thread::sleep_for(std::chrono::milliseconds(400));
 g_boot_step = 3;
 // Skip CDVDsys_SetFile during initial BIOS boot
@@ -113,6 +113,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
