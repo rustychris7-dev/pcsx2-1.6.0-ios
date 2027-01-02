@@ -93,7 +93,6 @@ if (!eeMem) { g_boot_step = -3; g_core_running = false; return; }
 
 std::this_thread::sleep_for(std::chrono::milliseconds(250));
 g_boot_step = 12;
-GetVmMemory().ResetAll();
 memBindConditionalHandlers();
 memSetKernelMode();
 g_vm_ready = true;
@@ -108,7 +107,7 @@ fclose(bf);
 }
 
 std::this_thread::sleep_for(std::chrono::milliseconds(250));
-g_boot_step = 5;
+g_boot_step = 51;
 memset(&cpuRegs, 0, sizeof(cpuRegs));
 memset(&fpuRegs, 0, sizeof(fpuRegs));
 memset(tlb, 0, sizeof(tlb));
@@ -123,9 +122,19 @@ EEsCycle = 0;
 EEoCycle = cpuRegs.cycle;
 pgifInit();
 hwReset();
+std::this_thread::sleep_for(std::chrono::milliseconds(300));
+
+g_boot_step = 52;
 rcntInit();
+std::this_thread::sleep_for(std::chrono::milliseconds(300));
+
+g_boot_step = 53;
 psxReset();
+std::this_thread::sleep_for(std::chrono::milliseconds(300));
+
+g_boot_step = 54;
 Deci2Reset();
+std::this_thread::sleep_for(std::chrono::milliseconds(300));
 
 std::this_thread::sleep_for(std::chrono::milliseconds(250));
 g_boot_step = 61; volatile uint32_t first_op = memRead32(0xbfc00000); (void)first_op; std::this_thread::sleep_for(std::chrono::milliseconds(250)); g_boot_step = 6;
@@ -152,6 +161,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 

@@ -89,7 +89,7 @@ self.controlsOverlay = [[UIView alloc] initWithFrame:self.view.bounds]; self.con
 [self addBtn:@"\u25B2" tag:PAD_UP left:YES x:52 y:172 w:40 h:40 r:20]; [self addBtn:@"\u25BC" tag:PAD_DOWN left:YES x:52 y:92 w:40 h:40 r:20]; [self addBtn:@"\u25C0" tag:PAD_LEFT left:YES x:12 y:132 w:40 h:40 r:20]; [self addBtn:@"\u25B6" tag:PAD_RIGHT left:YES x:92 y:132 w:40 h:40 r:20];
 [self addBtn:@"L1" tag:PAD_L1 left:YES x:12 y:224 w:48 h:28 r:8]; [self addBtn:@"L2" tag:PAD_L2 left:YES x:66 y:224 w:48 h:28 r:8]; [self addBtn:@"R1" tag:PAD_R1 left:NO x:12 y:224 w:48 h:28 r:8]; [self addBtn:@"R2" tag:PAD_R2 left:NO x:66 y:224 w:48 h:28 r:8];
 [self addBtn:@"\u25B3" tag:PAD_TRIANGLE left:NO x:52 y:172 w:40 h:40 r:20]; [self addBtn:@"\u2715" tag:PAD_CROSS left:NO x:52 y:92 w:40 h:40 r:20]; [self addBtn:@"\u25A1" tag:PAD_SQUARE left:NO x:92 y:132 w:40 h:40 r:20]; [self addBtn:@"\u25CB" tag:PAD_CIRCLE left:NO x:12 y:132 w:40 h:40 r:20];
-[self addBtn:@"SEL" tag:PAD_SELECT left:YES x:124 y:46 w:46 h:26 r:8]; [self addBtn:@"START" tag:PAD_START left:NO x:124 y:46 w:52 h:26 r:8];
+[self addBtn:@"SEL" tag:PAD_SELECT left:YES x:108 y:46 w:46 h:26 r:8]; [self addBtn:@"START" tag:PAD_START left:NO x:108 y:46 w:52 h:26 r:8];
 PCSX2ThumbStick *ls = [[PCSX2ThumbStick alloc] initWithRight:NO], *rs = [[PCSX2ThumbStick alloc] initWithRight:YES];
 [self.controlsOverlay addSubview:ls]; [self.controlsOverlay addSubview:rs]; UILayoutGuide *s = self.view.safeAreaLayoutGuide;
 [NSLayoutConstraint activateConstraints:@[[ls.leadingAnchor constraintEqualToAnchor:s.leadingAnchor constant:38],[ls.bottomAnchor constraintEqualToAnchor:s.bottomAnchor constant:-10],[ls.widthAnchor constraintEqualToConstant:70],[ls.heightAnchor constraintEqualToConstant:70],[rs.trailingAnchor constraintEqualToAnchor:s.trailingAnchor constant:-38],[rs.bottomAnchor constraintEqualToAnchor:s.bottomAnchor constant:-10],[rs.widthAnchor constraintEqualToConstant:70],[rs.heightAnchor constraintEqualToConstant:70]]];
@@ -129,6 +129,7 @@ CGColorSpaceRelease(cs);
 - (BOOL)application:(UIApplication *)a didFinishLaunchingWithOptions:(NSDictionary *)o { self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds]; self.window.rootViewController = [[PCSX2ViewController alloc] init]; [self.window makeKeyAndVisible]; return YES; }
 @end
 int main(int argc, char *argv[]) { @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass([PCSX2AppDelegate class])); } }
+
 
 
 
