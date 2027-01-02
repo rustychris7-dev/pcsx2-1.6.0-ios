@@ -10,6 +10,11 @@ typedef void (*Fnptr_Void)();
 #include "Hw.h"
 #include "IopHw.h"
 #include "IopMem.h"
+extern void memMapPhy();
+extern void memMapVUmicro();
+extern void memMapKernelMem();
+extern void memMapSupervisorMem();
+extern void memMapUserMem();
 extern void memSetKernelMode();
 #include <cstdio>
 #include <cstring>
@@ -93,7 +98,7 @@ if (!eeMem) { g_boot_step = -3; g_core_running = false; return; }
 
 std::this_thread::sleep_for(std::chrono::milliseconds(250));
 g_boot_step = 12;
-memBindConditionalHandlers();
+memMapPhy(); memMapVUmicro(); memMapKernelMem(); memMapSupervisorMem(); memMapUserMem(); memBindConditionalHandlers();
 memSetKernelMode();
 g_vm_ready = true;
 }
@@ -161,6 +166,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
