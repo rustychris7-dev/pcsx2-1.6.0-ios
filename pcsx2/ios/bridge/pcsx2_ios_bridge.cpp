@@ -126,7 +126,7 @@ g_nextEventCycle = cpuRegs.cycle + 4;
 EEsCycle = 0;
 EEoCycle = cpuRegs.cycle;
 pgifInit();
-hwReset();
+hwReset(); CpuVU0->Reset(); CpuVU1->Reset();
 std::this_thread::sleep_for(std::chrono::milliseconds(300));
 
 g_boot_step = 52;
@@ -166,6 +166,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
