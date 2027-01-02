@@ -8,7 +8,6 @@
 typedef void (*Fnptr_Void)();
 #include "VUmicro.h"
 #include "Hw.h"
-#include "Counters.h"
 #include "IopHw.h"
 #include "IopMem.h"
 #include <cstdio>
@@ -19,6 +18,14 @@ typedef void (*Fnptr_Void)();
 #include <atomic>
 #include <chrono>
 #include <dirent.h>
+
+extern void rcntInit();
+extern void pgifInit();
+extern void Deci2Reset();
+extern void vtlb_Init();
+extern void vtlb_Core_Alloc();
+extern void vtlb_Alloc_Ppmap();
+extern void vtlb_Reset();
 
 uint16_t g_ios_pad_mask = 0;
 uint8_t g_ios_lx = 128, g_ios_ly = 128, g_ios_rx = 128, g_ios_ry = 128;
@@ -64,38 +71,47 @@ cfg.Cpu.Recompiler.EnableIOP = false;
 cfg.Cpu.Recompiler.EnableVU0 = false;
 cfg.Cpu.Recompiler.EnableVU1 = false;
 cfg.BiosFilename = wxString(biosFile.c_str());
-static InterpVU0 s_vu0_interp; static InterpVU1 s_vu1_interp; Cpu = &intCpu; CpuVU0 = &s_vu0_interp; CpuVU1 = &s_vu1_interp; psxCpu = &psxInt;
+
+static InterpVU0 s_vu0_interp;
+static InterpVU1 s_vu1_interp;
+Cpu = &intCpu;
+CpuVU0 = &s_vu0_interp;
+CpuVU1 = &s_vu1_interp;
+psxCpu = &psxInt;
 
 g_boot_step = 1;
+if (!g_core_running.exchange(true)) {
+g_emu_thread = std::thread([biosFile]() {
 if (!g_vm_ready) {
-extern void vtlb_Init();
-extern void vtlb_Core_Alloc();
-extern void vtlb_Alloc_Ppmap(); vtlb_Reset();  extern void vtlb_Alloc_Ppmap(); extern void 
-vtlb_Core_Alloc();
-vtlb_Init();
+std::this_thread::sleep_for(std::chrono::milliseconds(250));
+g_boot_step = 11;
 if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
 GetVmMemory().ReserveAll();
 GetVmMemory().CommitAll();
-if (!eeMem) return -3;
-g_boot_step = 2;
+if (!eeMem) { g_boot_step = -3; g_core_running = false; return; }
+
+std::this_thread::sleep_for(std::chrono::milliseconds(250));
+g_boot_step = 12;
+vtlb_Core_Alloc();
 memBindConditionalHandlers();
-vtlb_Alloc_Ppmap(); vtlb_Reset(); 
+
+std::this_thread::sleep_for(std::chrono::milliseconds(250));
+g_boot_step = 13;
+vtlb_Init();
+vtlb_Alloc_Ppmap();
+vtlb_Reset();
 g_vm_ready = true;
 }
 
-if (!g_core_running.exchange(true)) {
-g_emu_thread = std::thread([biosFile]() {
-std::this_thread::sleep_for(std::chrono::milliseconds(400));
-g_boot_step = 3;
-// Skip CDVDsys_SetFile during initial BIOS boot
-std::this_thread::sleep_for(std::chrono::milliseconds(400));
+std::this_thread::sleep_for(std::chrono::milliseconds(250));
 g_boot_step = 4;
 if (FILE* bf = fopen(biosFile.c_str(), "rb")) {
 memset(eeMem->ROM, 0, Ps2MemSize::Rom);
 fread(eeMem->ROM, 1, Ps2MemSize::Rom, bf);
 fclose(bf);
 }
-std::this_thread::sleep_for(std::chrono::milliseconds(400));
+
+std::this_thread::sleep_for(std::chrono::milliseconds(250));
 g_boot_step = 5;
 memset(&cpuRegs, 0, sizeof(cpuRegs));
 memset(&fpuRegs, 0, sizeof(fpuRegs));
@@ -109,21 +125,13 @@ fpuRegs.fprc[31] = 0x01000001;
 g_nextEventCycle = cpuRegs.cycle + 4;
 EEsCycle = 0;
 EEoCycle = cpuRegs.cycle;
-extern void pgifInit(); g_boot_step = 51;
 pgifInit();
 hwReset();
-std::this_thread::sleep_for(std::chrono::milliseconds(300));
-g_boot_step = 52;
 rcntInit();
-std::this_thread::sleep_for(std::chrono::milliseconds(300));
-g_boot_step = 53;
 psxReset();
-std::this_thread::sleep_for(std::chrono::milliseconds(300));
-g_boot_step = 54;
-extern void Deci2Reset();
 Deci2Reset();
-std::this_thread::sleep_for(std::chrono::milliseconds(300));
-std::this_thread::sleep_for(std::chrono::milliseconds(400));
+
+std::this_thread::sleep_for(std::chrono::milliseconds(250));
 g_boot_step = 6;
 while (g_core_running.load()) {
 intCpu.Execute();
@@ -131,13 +139,13 @@ intCpu.Execute();
 });
 g_emu_thread.detach();
 }
-return g_boot_step.load();
+return 1;
 }
 
 int pcsx2_ios_run_frame(void) {
 g_frame_tick++;
 int s = g_boot_step.load();
-uint32_t c = (s >= 6) ? (0xFF2050A0 + ((g_frame_tick & 0x1F) << 8)) : (0xFF202030 + (s * 0x18) + (g_frame_tick & 0x1F));
+uint32_t c = (s == 6) ? (0xFF2050A0 + ((g_frame_tick & 0x1F) << 8)) : (0xFF202030 + ((s & 0xF) * 0x10) + (g_frame_tick & 0x1F));
 std::fill(g_fb.begin(), g_fb.end(), c);
 return s;
 }
@@ -148,23 +156,3 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
