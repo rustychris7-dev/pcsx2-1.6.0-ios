@@ -216,7 +216,7 @@ SIO_WRITE sioWriteController(u8 data)
 		sio.buf[sio.bufCount] = PADpoll(data);
 
 #ifndef DISABLE_RECORDING
-		if (g_Conf->EmuOptions.EnableRecordingTools)
+		if (g_Conf && g_Conf->EmuOptions.EnableRecordingTools)
 		{
 			g_InputRecording.ControllerInterrupt(data, sio.port, sio.bufCount, sio.buf);
 			if (g_InputRecording.IsInterruptFrame())
@@ -1073,3 +1073,4 @@ void SaveStateBase::sioFreeze()
 		}
 	}
 }
+

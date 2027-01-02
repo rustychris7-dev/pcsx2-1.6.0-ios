@@ -224,3 +224,4 @@ R3000Acpu psxInt = {
 	intGetCacheReserve,
 	intSetCacheReserve
 };
+

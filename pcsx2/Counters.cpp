@@ -571,7 +571,7 @@ __fi void rcntUpdate_vSync()
 	{
 
 #ifndef DISABLE_RECORDING
-		if (g_Conf->EmuOptions.EnableRecordingTools)
+		if (g_Conf && g_Conf->EmuOptions.EnableRecordingTools)
 		{
 			g_RecordingControls.HandleFrameAdvanceAndStop();
 		}
@@ -1004,3 +1004,4 @@ void SaveStateBase::rcntFreeze()
 		iopEventAction = 1;	// probably not needed but won't hurt anything either.
 	}
 }
+

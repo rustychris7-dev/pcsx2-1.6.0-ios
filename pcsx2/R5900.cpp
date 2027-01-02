@@ -624,7 +624,7 @@ void __fastcall eeloadHook()
 		// mode). Then EELOAD is called with the argument "rom0:PS2LOGO". At this point, we do not need any additional tricks
 		// because EELOAD is now ready to accept launch arguments. So in full-boot mode, we simply wait for PS2LOGO to be called,
 		// then we add the desired launch arguments. PS2LOGO passes those on to the game itself as it calls EELOAD a third time.
-		if (!g_Conf->CurrentGameArgs.empty() && !strcmp(elfname.c_str(), "rom0:PS2LOGO"))
+		if (g_Conf && !g_Conf->CurrentGameArgs.empty() && !strcmp(elfname.c_str(), "rom0:PS2LOGO"))
 		{
 			const char *argString = g_Conf->CurrentGameArgs.c_str();
 			Console.WriteLn("eeloadHook: Supplying launch argument(s) '%s' to module '%s'...", argString, elfname.c_str());
@@ -711,7 +711,7 @@ void __fastcall eeloadHook()
 // Only called if g_SkipBiosHack is true
 void __fastcall eeloadHook2()
 {
-	if (g_Conf->CurrentGameArgs.empty())
+	if (!g_Conf || g_Conf->CurrentGameArgs.empty())
 		return;
 
 	if (!g_osdsys_str)
@@ -793,3 +793,4 @@ int isMemcheckNeeded(u32 pc)
 
 	return 0;
 }
+
