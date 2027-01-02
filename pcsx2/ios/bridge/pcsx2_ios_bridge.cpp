@@ -142,7 +142,12 @@ Deci2Reset();
 std::this_thread::sleep_for(std::chrono::milliseconds(300));
 
 std::this_thread::sleep_for(std::chrono::milliseconds(250));
-g_boot_step = 61; volatile uint32_t first_op = memRead32(0xbfc00000); (void)first_op; std::this_thread::sleep_for(std::chrono::milliseconds(250)); g_boot_step = 6;
+g_boot_step = 61; volatile uint32_t first_op = memRead32(0xbfc00000); (void)first_op; std::this_thread::sleep_for(std::chrono::milliseconds(250)); for (int i = 0; i < 64; ++i) {
+g_boot_step = 100 + i;
+intCpu.Step();
+std::this_thread::sleep_for(std::chrono::milliseconds(30));
+}
+g_boot_step = 6;
 while (g_core_running.load()) {
 intCpu.Execute();
 }
@@ -166,6 +171,7 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
 
 
