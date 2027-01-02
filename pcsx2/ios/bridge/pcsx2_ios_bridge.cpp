@@ -86,20 +86,14 @@ g_emu_thread = std::thread([biosFile]() {
 if (!g_vm_ready) {
 std::this_thread::sleep_for(std::chrono::milliseconds(250));
 g_boot_step = 11;
-vtlb_Core_Alloc();
-vtlb_Alloc_Ppmap();
-vtlb_Init();
-memBindConditionalHandlers();
-
-std::this_thread::sleep_for(std::chrono::milliseconds(250));
-g_boot_step = 12;
 if (!g_vm_alloc) g_vm_alloc = new SysAllocVM();
 GetVmMemory().ReserveAll();
 GetVmMemory().CommitAll();
 if (!eeMem) { g_boot_step = -3; g_core_running = false; return; }
 
 std::this_thread::sleep_for(std::chrono::milliseconds(250));
-g_boot_step = 13;
+g_boot_step = 12;
+memBindConditionalHandlers();
 memSetKernelMode();
 g_vm_ready = true;
 }
@@ -157,4 +151,5 @@ out_fb->data = reinterpret_cast<const uint8_t*>(g_fb.data());
 out_fb->width = 640; out_fb->height = 448; out_fb->pitch = 640 * 4;
 return 0;
 }
+
 
